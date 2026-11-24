@@ -569,3 +569,9 @@ Bugfixes
 * Verdrehte Übertragung von Vorname/Nachname behoben bei Apple Pay
 * Weiterleitung von Notifications mit Sonderzeichen korrigiert
 * Problem beim Wechsel der Zahlungsart nach Abbruch eines Express-Checkouts behoben
+
+# 7.4.3
+
+Bugfixes
+
+* Problem behoben, bei dem Versandkosten-Rabatte nicht in den übermittelten Positionen enthalten waren, wodurch Klarna solche Bestellungen abgelehnt hat

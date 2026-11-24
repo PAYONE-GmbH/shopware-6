@@ -582,3 +582,9 @@ Bugfixes
 * Fixed twisted firstname/lastname transmission for Apple Pay
 * Fixed notification forwarding for notifications containing special characters
 * Fixed changing the payment method after cancelling an express checkout
+
+# 7.4.3
+
+Bugfixes
+
+* Fixed an issue where shipping cost discounts were not included in the transmitted line items, which caused Klarna to decline such orders
