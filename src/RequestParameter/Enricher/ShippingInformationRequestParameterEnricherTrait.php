@@ -21,23 +21,24 @@ trait ShippingInformationRequestParameterEnricherTrait
      *
      * @see https://github.com/PAYONE-GmbH/shopware-6/issues/414
      */
-    protected const COUNTRIES_FOR_WHICH_A_STATE_IS_OPTIONAL = ['ID', 'IN', 'TH'];
+    protected const COUNTRIES_FOR_WHICH_A_STATE_IS_OPTIONAL = [ 'ID', 'IN', 'TH' ];
 
     /**
      * ISO 3166-2 subdivision codes the PAYONE API does not know. `shipping_state` must not be sent for them.
      */
     protected const UNSUPPORTED_SUBDIVISION_CODES = [
-        'ID' => ['KU'],
-        'IN' => ['DH', 'LA'],
-        'TH' => ['38'],
+        'ID' => [ 'KU', 'PD', 'PE', 'PP', 'PS', 'PT' ],
+        'IN' => [ 'DH', 'LA' ],
+        'TH' => [ '38' ],
+        'US' => [ 'UM' ],
     ];
 
     /**
      * ISO 3166-2 subdivision codes for which the PAYONE API still expects the previous code (IN: Telangana,
-     * Uttarakhand, Odisha).
+     * Uttarakhand, Odisha, Chhattisgarh).
      */
     protected const SUBDIVISION_CODE_MAPPING = [
-        'IN' => ['TS' => 'TG', 'UK' => 'UT', 'OD' => 'OR'],
+        'IN' => [ 'TS' => 'TG', 'UK' => 'UT', 'OD' => 'OR', 'CG' => 'CT' ],
     ];
 
     /**

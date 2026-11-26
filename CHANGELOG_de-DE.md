@@ -569,3 +569,9 @@ Bugfixes
 * Verdrehte Übertragung von Vorname/Nachname behoben bei Apple Pay
 * Weiterleitung von Notifications mit Sonderzeichen korrigiert
 * Problem beim Wechsel der Zahlungsart nach Abbruch eines Express-Checkouts behoben
+
+# 7.4.3
+
+Bugfixes
+
+* Übermittelten Bundesstaat der Lieferadresse für einige Länder korrigiert, z. B. Argentinien, Mexiko und Indien

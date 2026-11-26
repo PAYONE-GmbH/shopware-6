@@ -42,6 +42,9 @@ class ShippingInformationRequestParameterEnricherTest extends TestCase
         yield 'mapped IN code (Telangana)' => ['IN', 'IN-TS', 'TG'];
         yield 'mapped IN code (Uttarakhand)' => ['IN', 'IN-UK', 'UT'];
         yield 'mapped IN code (Odisha)' => ['IN', 'IN-OD', 'OR'];
+        yield 'mapped IN code (Chhattisgarh)' => [ 'IN', 'IN-CG', 'CT' ];
+        yield 'single letter (TH, Pattaya)' => [ 'TH', 'TH-S', 'S' ];
+        yield 'special administrative region (CN, Hong Kong)' => [ 'CN', 'CN-HK', 'HK' ];
     }
 
     #[DataProvider('validStateProvider')]
@@ -68,6 +71,12 @@ class ShippingInformationRequestParameterEnricherTest extends TestCase
         yield 'IN, Ladakh' => ['IN', 'IN-LA'];
         yield 'ID, Kalimantan Utara' => ['ID', 'ID-KU'];
         yield 'TH, Bueng Kan' => ['TH', 'TH-38'];
+        yield 'ID, Papua Barat Daya' => [ 'ID', 'ID-PD' ];
+        yield 'ID, Papua Pegunungan' => [ 'ID', 'ID-PE' ];
+        yield 'ID, Papua (geographical unit)' => [ 'ID', 'ID-PP' ];
+        yield 'ID, Papua Selatan' => [ 'ID', 'ID-PS' ];
+        yield 'ID, Papua Tengah' => [ 'ID', 'ID-PT' ];
+        yield 'US, United States Minor Outlying Islands' => [ 'US', 'US-UM' ];
     }
 
     #[DataProvider('unsupportedStateProvider')]

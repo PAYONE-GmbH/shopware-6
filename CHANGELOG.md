@@ -582,3 +582,9 @@ Bugfixes
 * Fixed twisted firstname/lastname transmission for Apple Pay
 * Fixed notification forwarding for notifications containing special characters
 * Fixed changing the payment method after cancelling an express checkout
+
+# 7.4.3
+
+Bugfixes
+
+* Fixed the transmitted shipping state for some countries, e.g. Argentina, Mexico and India
