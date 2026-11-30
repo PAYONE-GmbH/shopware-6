@@ -588,3 +588,4 @@ Bugfixes
 Bugfixes
 
 * Fixed an issue where shipping cost discounts were not included in the transmitted line items, which caused Klarna to decline such orders
+* Fixed the transmitted shipping state for some countries, e.g. Argentina, Mexico and India
