@@ -255,9 +255,32 @@ class LineItemHydrator implements LineItemHydratorInterface
             return [];
         }
 
-        $shippingCosts = $deliveryEntity->getShippingCosts();
+        // Shopware adds shipping discounts (promotions with scope "delivery") as an additional delivery with
+        // negative shipping costs. Therefore all deliveries have to be summed up per tax rate, otherwise the
+        // sum of the line items does not match the order amount (e.g. Klarna declines such orders).
+        $shippingAmounts = [];
+        foreach ($deliveryCollection as $delivery) {
+            /** @var Delivery|OrderDeliveryEntity $delivery */
+            foreach ($delivery->getShippingCosts()->getCalculatedTaxes() as $calculatedTax) {
+                /** @var CalculatedTax $calculatedTax */
+                $rateKey = (string) $calculatedTax->getTaxRate();
 
-        if ($shippingCosts->getTotalPrice() <= 0 || 0 === $shippingCosts->getCalculatedTaxes()->count()) {
+                $shippingAmounts[$rateKey] ??= [ 'taxRate' => $calculatedTax->getTaxRate(), 'amount' => 0.0 ];
+                $shippingAmounts[$rateKey]['amount'] += $this->getGrossPrice($calculatedTax, $taxState);
+            }
+        }
+
+        // drop positions which have been fully discounted (float precision)
+        $shippingAmounts = \array_filter(
+            $shippingAmounts,
+            static fn (array $position): bool => \abs($position['amount']) >= 0.0001,
+        );
+
+        $totalShippingAmount = \array_sum(\array_column($shippingAmounts, 'amount'));
+
+        // with mixed tax rates, a full discount may leave rounding differences per tax rate (e.g. +0.01 / -0.01)
+        // which sum up to (almost) zero, so no shipping item must be sent in this case either
+        if ([] === $shippingAmounts || $totalShippingAmount < 0.0001) {
             return [];
         }
 
@@ -285,15 +308,14 @@ class LineItemHydrator implements LineItemHydratorInterface
         }
 
         $items = [];
-        foreach ($shippingCosts->getCalculatedTaxes() as $shipmentPosition) {
-            /** @var CalculatedTax $shipmentPosition */
+        foreach ($shippingAmounts as $shipmentPosition) {
             $items[] = $this->getRequestItem(
                 self::TYPE_SHIPMENT,
                 '', // got be filled by `addShippingItemsToItemList`
                 $shippingMethod->getTranslation('name') ?? '',
-                $this->getGrossPrice($shipmentPosition, $taxState),
+                $shipmentPosition['amount'],
                 1,
-                $shipmentPosition->getTaxRate(),
+                $shipmentPosition['taxRate'],
             );
         }
 
