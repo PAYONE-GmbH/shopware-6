@@ -98,6 +98,44 @@
             }
         },
         "applePay": {
+            "certificate": {
+                "title": "Merchant-Identity-Zertifikat",
+                "description": "Laden Sie das Zertifikat (merchant_id.pem) und den privaten Schlüssel (merchant_id.key) für den gewählten Verkaufskanal hoch. Verkaufskanäle ohne eigene Dateien nutzen die Dateien aus „Alle Verkaufskanäle“. Die Passphrase oben wird für den Schlüssel verwendet.",
+                "certificateLabel": "Zertifikat (.pem)",
+                "privateKeyLabel": "Privater Schlüssel (.key)",
+                "uploaded": "hochgeladen",
+                "notUploaded": "nicht hochgeladen",
+                "upload": "Datei hochladen",
+                "replace": "Datei ersetzen",
+                "delete": "Dateien dieses Verkaufskanals löschen",
+                "sourceLabel": "Verwendete Dateien",
+                "subjectLabel": "Zertifikat",
+                "validToLabel": "Gültig bis",
+                "source": {
+                    "salesChannel": "eigene Dateien dieses Verkaufskanals",
+                    "default": "Dateien aus „Alle Verkaufskanäle“",
+                    "legacy": "manuell abgelegte Dateien in config/apple-pay-cert/"
+                },
+                "status": {
+                    "configured": "Das Zertifikat ist gültig. Apple Pay kann im Checkout angeboten werden.",
+                    "missing": "Es ist kein vollständiges Zertifikat hinterlegt. Apple Pay wird im Checkout nicht angeboten.",
+                    "expired": "Das Zertifikat ist abgelaufen. Bitte laden Sie ein neues Zertifikat hoch.",
+                    "keyMismatch": "Der private Schlüssel passt nicht zum Zertifikat oder die Passphrase ist falsch.",
+                    "invalid": "Das Zertifikat konnte nicht gelesen werden."
+                },
+                "uploadSuccess": "Die Datei wurde gespeichert.",
+                "deleteSuccess": "Die Dateien wurden gelöscht.",
+                "errors": {
+                    "invalid-type": "Unbekannter Dateityp.",
+                    "empty-file": "Die Datei ist leer oder konnte nicht übertragen werden.",
+                    "file-too-large": "Die Datei ist zu groß.",
+                    "invalid-certificate": "Die Datei ist kein gültiges Zertifikat im PEM-Format.",
+                    "invalid-private-key": "Die Datei ist kein gültiger privater Schlüssel oder die Passphrase passt nicht.",
+                    "invalid-sales-channel": "Ungültiger Verkaufskanal.",
+                    "generic": "Die Aktion ist fehlgeschlagen."
+                },
+                "help": "Ein Zertifikat erstellen Sie wie in der <a href=\"https://docs.payone.com/display/public/PLATFORM/Special+Remarks+-+Apple+Pay#SpecialRemarks-ApplePay-Onboarding\" target=\"_blank\" rel=\"noopener\">PAYONE-Dokumentation</a> beschrieben. Die PEM-Datei erzeugen Sie mit <code>openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem</code>."
+            },
             "cert": {
                 "notification": "Für die Nutzung von ApplePay ist ein Zertifikat/Key-Paar zur Authentifizierung des Merchants erforderlich. Die Anlage eines solchen Zertifikats wird hier beschrieben:<br />\n                            <a href=\"https://docs.payone.com/display/public/PLATFORM/Special+Remarks+-+Apple+Pay#SpecialRemarks-ApplePay-Onboarding\" target=\"_blank\">https://docs.payone.com/display/public/PLATFORM/Special+Remarks+-+Apple+Pay#SpecialRemarks-ApplePay-Onboarding</a><br/><br/>\n\n                            Erstellen Sie im Anschluss unter Verwendung des folgenden Befehls eine PEM-Datei des Zertifikates:<br />\n                            <pre>openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem</pre><br/>\n                            Hinterlegen Sie das Zertifikat <b>(merchant_id.pem)</b> und den Key <b>(merchant_id.key)</b> in folgendem Verzeichnis:<br/>\n                            <pre>%shopwareRoot%/config/apple-pay-cert</pre>"
             }

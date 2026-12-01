@@ -19,7 +19,6 @@ export default {
             isTesting: false,
             isSaveSuccessful: false,
             isTestSuccessful: false,
-            isApplePayCertConfigured: true,
             isSupportModalOpen: false,
             stateMachineTransitionActions: [],
             displayStatusMapping: {},
@@ -38,10 +37,20 @@ export default {
 
     methods: {
         createdComponent() {
-            this.PayonePaymentSettingsService.hasApplePayCert()
-                .then((result) => {
-                    this.isApplePayCertConfigured = result;
-                });
+        },
+
+        getApplePayPassphrase() {
+            if (!this.$refs.systemConfig || !this.$refs.systemConfig.actualConfigData) {
+                return null;
+            }
+
+            try {
+                const value = this.getConfigValue('applePayCertPassphrase');
+
+                return typeof value === 'string' ? value : null;
+            } catch (e) {
+                return null;
+            }
         },
 
         saveFinish() {

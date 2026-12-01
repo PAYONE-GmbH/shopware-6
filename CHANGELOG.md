@@ -589,3 +589,19 @@ Bugfixes
 
 * Fixed an issue where shipping cost discounts were not included in the transmitted line items, which caused Klarna to decline such orders
 * Fixed the transmitted shipping state for some countries, e.g. Argentina, Mexico and India
+
+# 7.5.0
+
+New Features
+
+* Apple Pay: The merchant identity certificate and private key can now be uploaded in the plugin settings, either for all sales channels or per sales channel. The files are validated on upload and stored in the private file system. Files in `config/apple-pay-cert/` are still used as a fallback.
+
+Bugfixes
+
+* Apple Pay: The order is now created before the payment is authorized. The authorization uses the real order number as reference, so approved Apple Pay payments can no longer end up without an order in the shop.
+* Apple Pay: The Apple Pay sheet now shows an error if the order or the payment fails, instead of reporting success.
+* Apple Pay: Only Apple Pay gateway URLs are accepted for the merchant validation.
+
+Breaking Changes
+
+* Apple Pay: Removed the routes `frontend.payone.apple-pay.process-payment` / `store-api.payone.apple-pay.process` and `AbstractApplePayRoute::process()`. The storefront now uses `frontend.payone.apple-pay.place-order`.

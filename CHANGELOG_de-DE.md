@@ -576,3 +576,19 @@ Bugfixes
 
 * Problem behoben, bei dem Versandkosten-Rabatte nicht in den übermittelten Positionen enthalten waren, wodurch Klarna solche Bestellungen abgelehnt hat
 * Übermittelten Bundesstaat der Lieferadresse für einige Länder korrigiert, z. B. Argentinien, Mexiko und Indien
+
+# 7.5.0
+
+Neue Funktionen
+
+* Apple Pay: Das Merchant-Identity-Zertifikat und der private Schlüssel können jetzt in den Plugin-Einstellungen hochgeladen werden, für alle Verkaufskanäle oder je Verkaufskanal. Die Dateien werden beim Hochladen geprüft und im privaten Dateisystem gespeichert. Dateien in `config/apple-pay-cert/` werden weiterhin als Fallback verwendet.
+
+Fehlerbehebung
+
+* Apple Pay: Die Bestellung wird jetzt vor der Autorisierung der Zahlung angelegt. Die Autorisierung verwendet die echte Bestellnummer als Referenz, sodass genehmigte Apple-Pay-Zahlungen nicht mehr ohne Bestellung im Shop bleiben können.
+* Apple Pay: Das Apple-Pay-Fenster zeigt jetzt einen Fehler an, wenn die Bestellung oder die Zahlung fehlschlägt, statt Erfolg zu melden.
+* Apple Pay: Für die Händler-Validierung werden nur noch Apple-Pay-Gateway-URLs akzeptiert.
+
+Breaking Changes
+
+* Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` / `store-api.payone.apple-pay.process` und `AbstractApplePayRoute::process()` wurden entfernt. Die Storefront verwendet jetzt `frontend.payone.apple-pay.place-order`.

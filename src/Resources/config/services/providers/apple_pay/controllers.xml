@@ -7,6 +7,24 @@
     <services>
         <service id="PayonePayment\Provider\ApplePay\Storefront\Controller\CheckoutController">
             <argument key="$route" type="service" id="PayonePayment\Provider\ApplePay\StoreApi\Route\AbstractApplePayRoute" />
+            <argument key="$orderService" type="service" id="Shopware\Core\Checkout\Order\SalesChannel\OrderService" />
+            <argument key="$setPaymentOrderRoute" type="service" id="Shopware\Core\Checkout\Order\SalesChannel\SetPaymentOrderRoute" />
+            <argument key="$paymentProcessor" type="service" id="Shopware\Core\Checkout\Payment\PaymentProcessor" />
+            <argument key="$logger" type="service" id="monolog.logger.payone" />
+
+            <call method="setContainer">
+                <argument type="service" id="service_container" />
+            </call>
+
+            <tag name="controller.service_arguments" />
+        </service>
+
+        <service id="PayonePayment\Provider\ApplePay\Administration\Controller\CertificateController">
+            <argument key="$certificateService" type="service" id="PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService" />
+
+            <call method="setContainer">
+                <argument type="service" id="service_container" />
+            </call>
 
             <tag name="controller.service_arguments" />
         </service>

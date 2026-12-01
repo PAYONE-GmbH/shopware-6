@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace PayonePayment\Provider\ApplePay\EventListener;
 
 use PayonePayment\EventListener\RemovesPaymentMethod;
+use PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService;
 use PayonePayment\Provider\ApplePay\PaymentMethod\StandardPaymentMethod;
-use PayonePayment\Provider\ApplePay\StoreApi\Route\ApplePayRoute;
 use Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPageLoadedEvent;
 use Symfony\Component\EventDispatcher\EventSubscriberInterface;
@@ -17,7 +17,7 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
     use RemovesPaymentMethod;
 
     public function __construct(
-        private readonly string $kernelDirectory,
+        private readonly ApplePayCertificateService $certificateService,
     ) {
     }
 
@@ -36,9 +36,12 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
         $paymentMethods = $event->getPage()->getPaymentMethods();
 
         $request   = $event->getRequest();
-        $userAgent = $request->server->get('HTTP_USER_AGENT');
+        $userAgent = (string) $request->server->get('HTTP_USER_AGENT', '');
 
-        if ($this->isBrowserSupported($userAgent) && true === $this->isSetup()) {
+        if (
+            $this->isBrowserSupported($userAgent)
+            && $this->certificateService->isConfigured($event->getSalesChannelContext()->getSalesChannelId())
+        ) {
             return;
         }
 
@@ -59,18 +62,5 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
             || 'firefox' === $browserFamily
             || 'firefox mobile' === $browserFamily
         ;
-    }
-
-    private function isSetup(): bool
-    {
-        if (!\file_exists($this->kernelDirectory . ApplePayRoute::CERT_FOLDER . 'merchant_id.key')) {
-            return false;
-        }
-
-        if (!\file_exists($this->kernelDirectory . ApplePayRoute::CERT_FOLDER . 'merchant_id.pem')) {
-            return false;
-        }
-
-        return true;
     }
 }

@@ -1,0 +1,96 @@
+{% block payone_apple_pay_certificate %}
+    <div class="payone-apple-pay-certificate">
+        {% block payone_apple_pay_certificate_header %}
+            <h4 class="payone-apple-pay-certificate__title">
+                {{ $t('payone-payment.applePay.certificate.title') }}
+            </h4>
+
+            <p class="payone-apple-pay-certificate__description">
+                {{ $t('payone-payment.applePay.certificate.description') }}
+            </p>
+        {% endblock %}
+
+        {% block payone_apple_pay_certificate_status %}
+            <mt-banner
+                v-if="status"
+                class="payone-apple-pay-certificate__status"
+                :variant="statusVariant"
+                :showIcon="true"
+                :closable="false"
+            >
+                {{ statusText }}
+            </mt-banner>
+
+            <dl
+                v-if="status && status.source"
+                class="payone-apple-pay-certificate__details"
+            >
+                <dt>{{ $t('payone-payment.applePay.certificate.sourceLabel') }}</dt>
+                <dd>{{ sourceText }}</dd>
+
+                <template v-if="status.subject">
+                    <dt>{{ $t('payone-payment.applePay.certificate.subjectLabel') }}</dt>
+                    <dd>{{ status.subject }}</dd>
+                </template>
+
+                <template v-if="status.validTo">
+                    <dt>{{ $t('payone-payment.applePay.certificate.validToLabel') }}</dt>
+                    <dd>{{ formattedValidTo }}</dd>
+                </template>
+            </dl>
+        {% endblock %}
+
+        {% block payone_apple_pay_certificate_files %}
+            <div
+                v-for="fileType in fileTypes"
+                :key="fileType.name"
+                class="payone-apple-pay-certificate__file"
+            >
+                <span class="payone-apple-pay-certificate__file-label">
+                    {{ $t(fileType.label) }}
+                </span>
+
+                <span class="payone-apple-pay-certificate__file-state">
+                    {{ isUploaded(fileType.name) ? $t('payone-payment.applePay.certificate.uploaded') : $t('payone-payment.applePay.certificate.notUploaded') }}
+                </span>
+
+                <input
+                    type="file"
+                    class="payone-apple-pay-certificate__file-input"
+                    :data-type="fileType.name"
+                    :accept="fileType.accept"
+                    @change="onFileSelected(fileType.name, $event)"
+                >
+
+                <mt-button
+                    variant="secondary"
+                    size="small"
+                    :isLoading="uploadingType === fileType.name"
+                    :disabled="isLoading || uploadingType !== null"
+                    @click="openFileDialog(fileType.name)"
+                >
+                    {{ isUploaded(fileType.name) ? $t('payone-payment.applePay.certificate.replace') : $t('payone-payment.applePay.certificate.upload') }}
+                </mt-button>
+            </div>
+        {% endblock %}
+
+        {% block payone_apple_pay_certificate_actions %}
+            <mt-button
+                v-if="hasOwnFiles"
+                class="payone-apple-pay-certificate__delete"
+                variant="critical"
+                size="small"
+                ghost
+                :disabled="isLoading || uploadingType !== null"
+                @click="onDelete"
+            >
+                {{ $t('payone-payment.applePay.certificate.delete') }}
+            </mt-button>
+
+            <p
+                class="payone-apple-pay-certificate__help"
+                v-html="$t('payone-payment.applePay.certificate.help')"
+            ></p>
+        {% endblock %}
+    </div>
+{% endblock %}

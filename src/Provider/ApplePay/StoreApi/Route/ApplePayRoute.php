@@ -6,24 +6,10 @@ namespace PayonePayment\Provider\ApplePay\StoreApi\Route;
 
 use GuzzleHttp\Client;
 use PayonePayment\Components\ConfigReader\ConfigReaderInterface;
-use PayonePayment\Payone\Client\PayoneClientInterface;
-use PayonePayment\Payone\Dto\PaymentTransactionDto;
-use PayonePayment\Provider\ApplePay\PaymentHandler\StandardPaymentHandler;
-use PayonePayment\RequestParameter\PaymentRequestDto;
-use PayonePayment\RequestParameter\PaymentRequestEnricher;
-use PayonePayment\RequestParameter\RequestParameterEnricherChain;
-use PayonePayment\Service\OrderLoaderService;
+use PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService;
 use Psr\Log\LoggerInterface;
-use Shopware\Core\Checkout\Cart\Cart;
-use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
-use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
-use Shopware\Core\Checkout\Order\OrderEntity;
 use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
-use Shopware\Core\Framework\Uuid\Uuid;
-use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
-use Symfony\Component\Filesystem\Exception\FileNotFoundException;
-use Symfony\Component\Filesystem\Path;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -32,21 +18,18 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route(defaults: [ '_routeScope' => [ 'store-api' ] ])]
 class ApplePayRoute extends AbstractApplePayRoute
 {
-    final public const CERT_FOLDER = '/config/apple-pay-cert/';
+    /**
+     * @deprecated tag:v8.0.0 - Use ApplePayCertificateService::LEGACY_FOLDER instead.
+     */
+    final public const CERT_FOLDER = ApplePayCertificateService::LEGACY_FOLDER;
 
-    final public const EMPTY_ORDER_ID = '--empty-order-id--';
+    private const DEFAULT_VALIDATION_URL = 'https://apple-pay-gateway.apple.com/paymentservices/paymentSession';
 
     public function __construct(
-        private readonly PaymentRequestEnricher $paymentRequestEnricher,
-        private readonly RequestParameterEnricherChain $requestEnricherChain,
-        private readonly StandardPaymentHandler $paymentHandler,
-        private readonly CartService $cartService,
-        private readonly OrderLoaderService $orderLoaderService,
         private readonly Client $httpClient,
         private readonly LoggerInterface $logger,
-        private readonly PayoneClientInterface $client,
         private readonly ConfigReaderInterface $configReader,
-        private readonly string $kernelDirectory,
+        private readonly ApplePayCertificateService $certificateService,
     ) {
     }
 
@@ -65,37 +48,47 @@ class ApplePayRoute extends AbstractApplePayRoute
     )]
     public function validateMerchant(Request $request, SalesChannelContext $salesChannelContext): Response
     {
-        $pathToCertFolder   = Path::join($this->kernelDirectory, self::CERT_FOLDER);
-        $merchantIdCertPath = Path::join($pathToCertFolder, 'merchant_id.pem');
-        $merchantIdKeyPath  = Path::join($pathToCertFolder, 'merchant_id.key');
+        $salesChannelId = $salesChannelContext->getSalesChannelId();
+        $validationUrl  = (string) $request->get('validationUrl', self::DEFAULT_VALIDATION_URL);
 
-        if (!\file_exists($merchantIdCertPath) || !\file_exists($merchantIdKeyPath)) {
-            $this->logger->error(
-                'ApplePay MerchantValidation Cert files missing.',
-                [ $merchantIdCertPath, $merchantIdKeyPath ],
-            );
+        if (!self::isAppleValidationUrl($validationUrl)) {
+            $this->logger->error('ApplePay merchant validation rejected: invalid validation URL.', [
+                'url' => $validationUrl,
+            ]);
 
-            throw new FileNotFoundException();
+            return new JsonResponse([ 'error' => 'invalid-validation-url' ], Response::HTTP_BAD_REQUEST);
         }
 
-        $defaultValidationUrl = 'https://apple-pay-gateway.apple.com/paymentservices/paymentSession';
-        $configuration        = $this->configReader->read($salesChannelContext->getSalesChannel()->getId());
-        $validationUrl        = $request->get('validationUrl', $defaultValidationUrl);
-        $passPhrase           = $configuration->get('applePayCertPassphrase');
+        $certificateFiles = $this->certificateService->createLocalFiles($salesChannelId);
+
+        if (null === $certificateFiles) {
+            $this->logger->error('ApplePay merchant validation failed: no certificate configured.', [
+                'salesChannelId' => $salesChannelId,
+            ]);
+
+            return new JsonResponse([ 'error' => 'certificate-missing' ], Response::HTTP_INTERNAL_SERVER_ERROR);
+        }
+
+        $configuration = $this->configReader->read($salesChannelId);
 
         $body = [
             'merchantIdentifier' => $configuration->get('applePayMerchantName'),
             'displayName'        => $configuration->get('applePayDisplayName'),
             'initiative'         => 'web',
-            'initiativeContext'  => $request->getHttpHost(),
+            'initiativeContext'  => $request->getHost(),
         ];
 
         try {
             $response = $this->httpClient->request('POST', $validationUrl, [
                 'json'        => $body,
-                'cert'        => (empty($passPhrase)) ? $merchantIdCertPath : [ $merchantIdCertPath, $passPhrase ],
-                'ssl_key'     => $merchantIdKeyPath,
+                'cert'        => '' === $certificateFiles->passphrase
+                    ? $certificateFiles->certificatePath
+                    : [ $certificateFiles->certificatePath, $certificateFiles->passphrase ],
+                'ssl_key'     => '' === $certificateFiles->passphrase
+                    ? $certificateFiles->privateKeyPath
+                    : [ $certificateFiles->privateKeyPath, $certificateFiles->passphrase ],
                 'http_errors' => false,
+                'timeout'     => 10,
             ]);
         } catch (\Throwable $e) {
             $this->logger->error('ApplePay merchant validation failed.', [
@@ -104,89 +97,44 @@ class ApplePayRoute extends AbstractApplePayRoute
                 'url'     => $validationUrl,
             ]);
 
-            return new Response(null, 500);
+            return new JsonResponse([ 'error' => 'validation-failed' ], Response::HTTP_BAD_GATEWAY);
+        } finally {
+            $certificateFiles->cleanup();
         }
 
         $statusCode = $response->getStatusCode();
+        $content    = $response->getBody()->getContents();
 
-        if (200 !== $statusCode) {
+        if (Response::HTTP_OK !== $statusCode) {
             $this->logger->error('ApplePay merchant validation failed.', [
                 'url'        => $validationUrl,
                 'body'       => $body,
                 'statusCode' => $statusCode,
-                'response'   => $response->getBody()->getContents(),
+                'response'   => $content,
             ]);
+
+            return new JsonResponse([ 'error' => 'validation-failed' ], Response::HTTP_BAD_GATEWAY);
         }
 
-        return new JsonResponse(
-            $response->getBody()->getContents(),
-            $statusCode,
-            $response->getHeaders(),
-            true,
-        );
+        return new JsonResponse($content, Response::HTTP_OK, [], true);
     }
 
-    #[\Override]
-    #[Route(
-        path: '/store-api/payone/apple-pay/process',
-        name: 'store-api.payone.apple-pay.process',
-        defaults: [ '_contextTokenRequired' => true ],
-        methods: [ 'POST' ],
-    )]
-    public function process(Request $request, SalesChannelContext $salesChannelContext): Response
+    /**
+     * Apple sends the validation URL to the browser. Only Apple Pay gateway hosts are accepted,
+     * otherwise the merchant certificate could be presented to any server.
+     */
+    public static function isAppleValidationUrl(string $url): bool
     {
-        $salesChannelId      = $salesChannelContext->getSalesChannel()->getId();
-        $configuration       = $this->configReader->read($salesChannelId);
-        $token               = $request->get('token');
-        $authorizationMethod = $configuration->getString('applePayAuthorizationMethod', 'preauthorization');
-        $cart                = $this->cartService->getCart($salesChannelContext->getToken(), $salesChannelContext);
-        $orderId             = $request->get('orderId');
+        $parts = \parse_url($url);
 
-        if (!\is_string($orderId) || !Uuid::isValid($orderId)) {
-            $orderId = null;
+        if (!\is_array($parts) || 'https' !== ($parts['scheme'] ?? null) || !isset($parts['host'])) {
+            return false;
         }
 
-        $orderEntity = match ($orderId) {
-            null    => $this->createFakeOrderEntity($salesChannelContext, $cart),
-            default => $this->orderLoaderService->getOrderById(
-                $orderId,
-                $salesChannelContext->getContext(),
-            ),
-        };
-
-        $payoneRequest = $this->paymentRequestEnricher->enrich(
-            new PaymentRequestDto(
-                new PaymentTransactionDto(new OrderTransactionEntity(), $orderEntity, []),
-                new RequestDataBag($token),
-                $salesChannelContext,
-                $cart,
-                $this->paymentHandler,
-                $authorizationMethod,
-            ),
-
-            $this->requestEnricherChain,
-        );
-
-        try {
-            $response = $this->client->request($payoneRequest->all());
-        } catch (\Throwable) {
-            return new JsonResponse([], 402);
+        if (isset($parts['user']) || isset($parts['pass']) || isset($parts['port'])) {
+            return false;
         }
 
-        return new JsonResponse($response);
-    }
-
-    private function createFakeOrderEntity(SalesChannelContext $salesChannelContext, Cart $cart): OrderEntity
-    {
-        $orderEntity = new OrderEntity();
-
-        $orderEntity->setId(self::EMPTY_ORDER_ID);
-        $orderEntity->setOrderNumber('APPLEPAY-' . Uuid::randomHex());
-        $orderEntity->setCurrencyId($salesChannelContext->getCurrencyId());
-        $orderEntity->setSalesChannelId($salesChannelContext->getSalesChannelId());
-        $orderEntity->setLanguageId($salesChannelContext->getLanguageId());
-        $orderEntity->setAmountTotal($cart->getPrice()->getTotalPrice());
-
-        return $orderEntity;
+        return 1 === \preg_match('/^(cn-)?apple-pay-gateway(-[a-z0-9-]+)?\.apple\.com$/', \strtolower($parts['host']));
     }
 }

@@ -220,18 +220,14 @@
                                     ></mt-icon>
                                 </a>
                             </div>
+                        </template>
 
-                            <mt-banner
-                                v-if="card.showFields && card.name === 'payment_apple_pay' && !isApplePayCertConfigured"
-                                variant="info"
-                                appearance="default"
-                                :showIcon="true"
-                                :closable="false"
-                            >
-                                <span
-                                    v-html="$t('payone-payment.applePay.cert.notification')"
-                                ></span>
-                            </mt-banner>
+                        <template #afterElements="{ card }">
+                            <payone-apple-pay-certificate
+                                v-if="card.name === 'payment_applePay' && card.showFields"
+                                :sales-channel-id="$refs.systemConfig ? $refs.systemConfig.currentSalesChannelId : null"
+                                :passphrase="getApplePayPassphrase()"
+                            />
                         </template>
                     </payone-payment-settings>
                 </sw-card-view>
