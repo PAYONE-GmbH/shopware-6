@@ -30,7 +30,10 @@ readonly class ApplePaySessionService
 
     public function isEnabled(string $salesChannelId): bool
     {
-        return (bool) $this->configReader->read($salesChannelId)->get(self::CONFIG_KEY, false);
+        return true === \filter_var(
+            $this->configReader->read($salesChannelId)->get(self::CONFIG_KEY, false),
+            \FILTER_VALIDATE_BOOLEAN,
+        );
     }
 
     /**

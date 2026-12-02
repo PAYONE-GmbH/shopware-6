@@ -87,6 +87,10 @@ class ApplePaySessionServiceTest extends TestCase
             $this->createService([ ApplePaySessionService::CONFIG_KEY => true ])->isEnabled(self::SALES_CHANNEL_ID),
         );
         static::assertFalse($this->createService([])->isEnabled(self::SALES_CHANNEL_ID));
+        static::assertFalse(
+            $this->createService([ ApplePaySessionService::CONFIG_KEY => 'false' ])->isEnabled(self::SALES_CHANNEL_ID),
+            'A string "false" (e.g. set via system:config:set) must not enable mass enablement.',
+        );
     }
 
     /**

@@ -4,6 +4,19 @@ Component.extend('payone-payment-settings', 'sw-system-config', {
 
     inject: ['PayonePaymentSettingsService'],
 
+    watch: {
+        actualConfigData: {
+            deep: true,
+            handler() {
+                this.updateApplePayCardVisibility();
+            },
+        },
+
+        currentSalesChannelId() {
+            this.updateApplePayCardVisibility();
+        },
+    },
+
     methods: {
         _getShowPaymentStatusFieldsFieldName(cardName) {
             return `PayonePayment.settings.${cardName}_show_status_mapping`;
@@ -15,6 +28,32 @@ Component.extend('payone-payment-settings', 'sw-system-config', {
                 ? 'null'
                 : this.currentSalesChannelId;
             return all[key] || all.null || null;
+        },
+
+        _getEffectiveConfigValue(fieldName) {
+            const all    = this.actualConfigData || {};
+            const bucket = this._getConfigBucket() || {};
+            const value  = bucket[fieldName];
+
+            if (value !== undefined && value !== null) {
+                return value;
+            }
+
+            return all.null ? all.null[fieldName] : undefined;
+        },
+
+        _isApplePayMassEnablementActive() {
+            const value = this._getEffectiveConfigValue('PayonePayment.settings.applePayMassEnablement');
+
+            return value === true || value === 'true' || value === 1 || value === '1';
+        },
+
+        updateApplePayCardVisibility() {
+            const card = (this.config || []).find(c => c.name === 'payment_applePay');
+
+            if (card) {
+                this.updateCardVisibility(card);
+            }
         },
 
         _findCardByElement(element) {
@@ -96,6 +135,8 @@ Component.extend('payone-payment-settings', 'sw-system-config', {
 
                 if (isGlobalMappingCard) {
                     element.hidden = false;
+                } else if (card.name === 'payment_applePay' && this._isHiddenByApplePayMassEnablement(element)) {
+                    element.hidden = true;
                 } else {
                     if (element.__payoneIsStatus) {
                         element.hidden = !isStatusMappingActive;
@@ -104,6 +145,19 @@ Component.extend('payone-payment-settings', 'sw-system-config', {
                     }
                 }
             });
+        },
+
+        /**
+         * Apple Pay without own developer account: PAYONE creates the session, so the own Apple
+         * merchant ID and the certificate passphrase are not used.
+         */
+        _isHiddenByApplePayMassEnablement(element) {
+            const fields = [
+                'PayonePayment.settings.applePayMerchantName',
+                'PayonePayment.settings.applePayCertPassphrase',
+            ];
+
+            return fields.includes(element.name) && this._isApplePayMassEnablementActive();
         },
 
         addApiConfigurationFieldsToPaymentSettingCard(card, paymentMethodName) {
