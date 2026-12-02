@@ -222,11 +222,12 @@
                             </div>
                         </template>
 
-                        <template #afterElements="{ card }">
+                        <template #afterElements="{ card, config, inheritance }">
                             <payone-apple-pay-certificate
                                 v-if="card.name === 'payment_applePay' && card.showFields"
                                 :sales-channel-id="$refs.systemConfig ? $refs.systemConfig.currentSalesChannelId : null"
-                                :passphrase="getApplePayPassphrase()"
+                                :passphrase="getApplePaySetting(config, inheritance, 'applePayCertPassphrase')"
+                                :mass-enablement="!!getApplePaySetting(config, inheritance, 'applePayMassEnablement')"
                             />
                         </template>
                     </payone-payment-settings>

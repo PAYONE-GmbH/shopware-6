@@ -123,6 +123,7 @@
                     "keyMismatch": "Der private Schlüssel passt nicht zum Zertifikat oder die Passphrase ist falsch.",
                     "invalid": "Das Zertifikat konnte nicht gelesen werden."
                 },
+                "massEnablement": "Mass Enablement ist aktiv: PAYONE erstellt die Apple-Pay-Session, ein eigenes Zertifikat wird nicht benötigt. Hinterlegen Sie oben die von PAYONE bereitgestellte Datei zur Domain-Verifizierung.",
                 "uploadSuccess": "Die Datei wurde gespeichert.",
                 "deleteSuccess": "Die Dateien wurden gelöscht.",
                 "errors": {

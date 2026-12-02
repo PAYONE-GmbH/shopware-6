@@ -10,9 +10,21 @@
             </p>
         {% endblock %}
 
+        {% block payone_apple_pay_certificate_mass_enablement %}
+            <mt-banner
+                v-if="massEnablement"
+                class="payone-apple-pay-certificate__status"
+                variant="info"
+                :showIcon="true"
+                :closable="false"
+            >
+                {{ $t('payone-payment.applePay.certificate.massEnablement') }}
+            </mt-banner>
+        {% endblock %}
+
         {% block payone_apple_pay_certificate_status %}
             <mt-banner
-                v-if="status"
+                v-if="status && !massEnablement"
                 class="payone-apple-pay-certificate__status"
                 :variant="statusVariant"
                 :showIcon="true"
@@ -22,7 +34,7 @@
             </mt-banner>
 
             <dl
-                v-if="status && status.source"
+                v-if="status && status.source && !massEnablement"
                 class="payone-apple-pay-certificate__details"
             >
                 <dt>{{ $t('payone-payment.applePay.certificate.sourceLabel') }}</dt>
@@ -40,6 +52,7 @@
             </dl>
         {% endblock %}
 
+        <template v-if="!massEnablement">
         {% block payone_apple_pay_certificate_files %}
             <div
                 v-for="fileType in fileTypes"
@@ -92,5 +105,6 @@
                 v-html="$t('payone-payment.applePay.certificate.help')"
             ></p>
         {% endblock %}
+        </template>
     </div>
 {% endblock %}

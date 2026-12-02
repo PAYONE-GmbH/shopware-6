@@ -11,5 +11,15 @@
             <argument key="$logger" type="service" id="monolog.logger.payone" />
             <argument key="$projectDir">%kernel.project_dir%</argument>
         </service>
+
+        <service id="PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionRequestEnricher" />
+
+        <service id="PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService">
+            <argument key="$configReader" type="service" id="PayonePayment\Components\ConfigReader\ConfigReaderInterface" />
+            <argument key="$requestEnricher" type="service" id="PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionRequestEnricher" />
+            <argument key="$enricherChain" type="service" id="payone.request_enricher_chain.session.apple_pay.init" />
+            <argument key="$payoneClient" type="service" id="PayonePayment\Payone\Client\PayoneClientInterface" />
+            <argument key="$paymentHandler" type="service" id="PayonePayment\Provider\ApplePay\PaymentHandler\StandardPaymentHandler" />
+        </service>
     </services>
 </container>

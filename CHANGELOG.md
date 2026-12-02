@@ -596,12 +596,14 @@ New Features
 
 * Apple Pay: The merchant identity certificate and private key can now be uploaded in the plugin settings, either for all sales channels or per sales channel. The files are validated on upload and stored in the private file system. Files in `config/apple-pay-cert/` are still used as a fallback.
 * Apple Pay: The content of the domain verification file from the Apple Developer portal can now be pasted into the plugin settings. The shop serves it at `/.well-known/apple-developer-merchantid-domain-association`, so the file no longer has to be uploaded to the server.
+* Apple Pay: New setting to use Apple Pay without own Apple developer account (mass enablement). PAYONE then creates the Apple Pay session, no own merchant certificate is needed. Requires onboarding by PAYONE; currently only available in live mode.
 
 Bugfixes
 
 * Apple Pay: The order is now created before the payment is authorized. The authorization uses the real order number as reference, so approved Apple Pay payments can no longer end up without an order in the shop.
 * Apple Pay: The Apple Pay sheet now shows an error if the order or the payment fails, instead of reporting success.
 * Apple Pay: Only Apple Pay gateway URLs are accepted for the merchant validation.
+* Apple Pay: The store API route `store-api.payone.apple-pay.validate-merchant` is callable again.
 
 Breaking Changes
 

@@ -1,6 +1,6 @@
 {
   "main.js": {
-    "file": "assets/payone-payment-DB-xF12R.js",
+    "file": "assets/payone-payment-CMO_OgeT.js",
     "name": "payone-payment",
     "src": "main.js",
     "isEntry": true,
@@ -36,7 +36,7 @@
     "isDynamicEntry": true
   },
   "module/payone-payment/component/payone-apple-pay-certificate/index.js": {
-    "file": "assets/index-CS3_foAE.js",
+    "file": "assets/index-D7NagkpR.js",
     "name": "index",
     "src": "module/payone-payment/component/payone-apple-pay-certificate/index.js",
     "isDynamicEntry": true,
@@ -81,7 +81,7 @@
     ]
   },
   "module/payone-payment/page/payone-settings/index.js": {
-    "file": "assets/index-BA55ZKz1.js",
+    "file": "assets/index-DmfhKQnh.js",
     "name": "index",
     "src": "module/payone-payment/page/payone-settings/index.js",
     "isDynamicEntry": true,

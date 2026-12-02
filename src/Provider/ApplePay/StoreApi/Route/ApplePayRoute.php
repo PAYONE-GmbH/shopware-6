@@ -6,7 +6,9 @@ namespace PayonePayment\Provider\ApplePay\StoreApi\Route;
 
 use GuzzleHttp\Client;
 use PayonePayment\Components\ConfigReader\ConfigReaderInterface;
+use PayonePayment\Payone\Client\Exception\PayoneRequestException;
 use PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService;
+use PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService;
 use Psr\Log\LoggerInterface;
 use Shopware\Core\Framework\Plugin\Exception\DecorationPatternException;
 use Shopware\Core\System\SalesChannel\SalesChannelContext;
@@ -30,6 +32,7 @@ class ApplePayRoute extends AbstractApplePayRoute
         private readonly LoggerInterface $logger,
         private readonly ConfigReaderInterface $configReader,
         private readonly ApplePayCertificateService $certificateService,
+        private readonly ApplePaySessionService $sessionService,
     ) {
     }
 
@@ -49,7 +52,12 @@ class ApplePayRoute extends AbstractApplePayRoute
     public function validateMerchant(Request $request, SalesChannelContext $salesChannelContext): Response
     {
         $salesChannelId = $salesChannelContext->getSalesChannelId();
-        $validationUrl  = (string) $request->get('validationUrl', self::DEFAULT_VALIDATION_URL);
+
+        if ($this->sessionService->isEnabled($salesChannelId)) {
+            return $this->createSessionViaPayone($request, $salesChannelContext);
+        }
+
+        $validationUrl = (string) $request->get('validationUrl', self::DEFAULT_VALIDATION_URL);
 
         if (!self::isAppleValidationUrl($validationUrl)) {
             $this->logger->error('ApplePay merchant validation rejected: invalid validation URL.', [
@@ -117,6 +125,26 @@ class ApplePayRoute extends AbstractApplePayRoute
         }
 
         return new JsonResponse($content, Response::HTTP_OK, [], true);
+    }
+
+    /**
+     * Apple Pay without own developer account: PAYONE creates the merchant session.
+     */
+    private function createSessionViaPayone(Request $request, SalesChannelContext $salesChannelContext): Response
+    {
+        try {
+            $session = $this->sessionService->createMerchantSession($salesChannelContext, $request->getHost());
+        } catch (\Throwable $e) {
+            $this->logger->error('ApplePay merchant session could not be created via PAYONE.', [
+                'domain'   => $request->getHost(),
+                'message'  => $e->getMessage(),
+                'response' => $e instanceof PayoneRequestException ? $e->getResponse() : null,
+            ]);
+
+            return new JsonResponse([ 'error' => 'validation-failed' ], Response::HTTP_BAD_GATEWAY);
+        }
+
+        return new JsonResponse($session, Response::HTTP_OK, [], true);
     }
 
     /**

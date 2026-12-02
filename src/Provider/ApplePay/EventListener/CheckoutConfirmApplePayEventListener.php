@@ -6,6 +6,7 @@ namespace PayonePayment\Provider\ApplePay\EventListener;
 
 use PayonePayment\EventListener\RemovesPaymentMethod;
 use PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService;
+use PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService;
 use PayonePayment\Provider\ApplePay\PaymentMethod\StandardPaymentMethod;
 use Shopware\Storefront\Page\Account\Order\AccountEditOrderPageLoadedEvent;
 use Shopware\Storefront\Page\Checkout\Confirm\CheckoutConfirmPageLoadedEvent;
@@ -18,6 +19,7 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
 
     public function __construct(
         private readonly ApplePayCertificateService $certificateService,
+        private readonly ApplePaySessionService $sessionService,
     ) {
     }
 
@@ -38,9 +40,14 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
         $request   = $event->getRequest();
         $userAgent = (string) $request->server->get('HTTP_USER_AGENT', '');
 
+        $salesChannelId = $event->getSalesChannelContext()->getSalesChannelId();
+
         if (
             $this->isBrowserSupported($userAgent)
-            && $this->certificateService->isConfigured($event->getSalesChannelContext()->getSalesChannelId())
+            && (
+                $this->sessionService->isEnabled($salesChannelId)
+                || $this->certificateService->isConfigured($salesChannelId)
+            )
         ) {
             return;
         }

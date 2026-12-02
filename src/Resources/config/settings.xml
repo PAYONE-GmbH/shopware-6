@@ -1068,6 +1068,14 @@
             </options>
         </input-field>
 
+        <input-field type="bool">
+            <name>applePayMassEnablement</name>
+            <label>Use Apple Pay without own Apple developer account (mass enablement)</label>
+            <label lang="de-DE">Apple Pay ohne eigenen Apple-Developer-Account nutzen (Mass Enablement)</label>
+            <helpText>PAYONE creates the Apple Pay session for you. Merchant ID, certificate and passphrase are not needed. Requires onboarding by PAYONE Merchant Services and the domain verification file provided by PAYONE. Currently only available in live mode.</helpText>
+            <helpText lang="de-DE">PAYONE erstellt die Apple-Pay-Session für Sie. Merchant-ID, Zertifikat und Passphrase werden nicht benötigt. Voraussetzung ist die Freischaltung durch den PAYONE Merchant Service und die von PAYONE bereitgestellte Datei zur Domain-Verifizierung. Derzeit nur im Live-Modus verfügbar.</helpText>
+        </input-field>
+
         <input-field>
             <name>applePayMerchantName</name>
             <label>ApplePay Merchant ID</label>
@@ -1089,8 +1097,8 @@
             <name>applePayDomainAssociation</name>
             <label>Domain verification file</label>
             <label lang="de-DE">Datei zur Domain-Verifizierung</label>
-            <helpText>Paste the content of the file apple-developer-merchantid-domain-association.txt from the Apple Developer portal. The shop serves it at https://your-domain/.well-known/apple-developer-merchantid-domain-association so that Apple can verify the domain.</helpText>
-            <helpText lang="de-DE">Fügen Sie den Inhalt der Datei apple-developer-merchantid-domain-association.txt aus dem Apple-Developer-Portal ein. Der Shop stellt ihn unter https://ihre-domain/.well-known/apple-developer-merchantid-domain-association bereit, damit Apple die Domain verifizieren kann.</helpText>
+            <helpText>Paste the content of the domain verification file: from the Apple Developer portal, or with mass enablement the file provided by PAYONE. The shop serves it at https://your-domain/.well-known/apple-developer-merchantid-domain-association so that Apple can verify the domain.</helpText>
+            <helpText lang="de-DE">Fügen Sie den Inhalt der Datei zur Domain-Verifizierung ein: aus dem Apple-Developer-Portal oder, bei Mass Enablement, die von PAYONE bereitgestellte Datei. Der Shop stellt ihn unter https://ihre-domain/.well-known/apple-developer-merchantid-domain-association bereit, damit Apple die Domain verifizieren kann.</helpText>
         </input-field>
     </card>
 

@@ -39,18 +39,15 @@ export default {
         createdComponent() {
         },
 
-        getApplePayPassphrase() {
-            if (!this.$refs.systemConfig || !this.$refs.systemConfig.actualConfigData) {
-                return null;
+        getApplePaySetting(config, inheritance, field) {
+            const key = `PayonePayment.settings.${field}`;
+            const value = config ? config[key] : undefined;
+
+            if (value !== undefined && value !== null && value !== '') {
+                return value;
             }
 
-            try {
-                const value = this.getConfigValue('applePayCertPassphrase');
-
-                return typeof value === 'string' ? value : null;
-            } catch (e) {
-                return null;
-            }
+            return inheritance ? (inheritance[key] ?? null) : null;
         },
 
         saveFinish() {

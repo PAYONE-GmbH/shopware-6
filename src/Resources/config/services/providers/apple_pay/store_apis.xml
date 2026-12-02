@@ -5,11 +5,12 @@
     xsi:schemaLocation="http://symfony.com/schema/dic/services https://symfony.com/schema/dic/services/services-1.0.xsd"
 >
     <services>
-        <service id="PayonePayment\Provider\ApplePay\StoreApi\Route\ApplePayRoute">
+        <service id="PayonePayment\Provider\ApplePay\StoreApi\Route\ApplePayRoute" public="true">
             <argument key="$httpClient" type="service" id="payone.app_system.guzzle" />
             <argument key="$logger" type="service" id="monolog.logger.payone" />
             <argument key="$configReader" type="service" id="PayonePayment\Components\ConfigReader\ConfigReader" />
             <argument key="$certificateService" type="service" id="PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService" />
+            <argument key="$sessionService" type="service" id="PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService" />
         </service>
 
         <service

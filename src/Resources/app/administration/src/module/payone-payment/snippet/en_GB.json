@@ -123,6 +123,7 @@
                     "keyMismatch": "The private key does not match the certificate or the passphrase is wrong.",
                     "invalid": "The certificate could not be read."
                 },
+                "massEnablement": "Mass enablement is active: PAYONE creates the Apple Pay session, no own certificate is needed. Paste the domain verification file provided by PAYONE above.",
                 "uploadSuccess": "The file has been saved.",
                 "deleteSuccess": "The files have been deleted.",
                 "errors": {
