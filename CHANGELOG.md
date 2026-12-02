@@ -595,6 +595,7 @@ Bugfixes
 New Features
 
 * Apple Pay: The merchant identity certificate and private key can now be uploaded in the plugin settings, either for all sales channels or per sales channel. The files are validated on upload and stored in the private file system. Files in `config/apple-pay-cert/` are still used as a fallback.
+* Apple Pay: The content of the domain verification file from the Apple Developer portal can now be pasted into the plugin settings. The shop serves it at `/.well-known/apple-developer-merchantid-domain-association`, so the file no longer has to be uploaded to the server.
 
 Bugfixes
 

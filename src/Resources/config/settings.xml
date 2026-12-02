@@ -1084,6 +1084,14 @@
             <name>applePayCertPassphrase</name>
             <label>Certificate Passphrase</label>
         </input-field>
+
+        <input-field type="textarea">
+            <name>applePayDomainAssociation</name>
+            <label>Domain verification file</label>
+            <label lang="de-DE">Datei zur Domain-Verifizierung</label>
+            <helpText>Paste the content of the file apple-developer-merchantid-domain-association.txt from the Apple Developer portal. The shop serves it at https://your-domain/.well-known/apple-developer-merchantid-domain-association so that Apple can verify the domain.</helpText>
+            <helpText lang="de-DE">Fügen Sie den Inhalt der Datei apple-developer-merchantid-domain-association.txt aus dem Apple-Developer-Portal ein. Der Shop stellt ihn unter https://ihre-domain/.well-known/apple-developer-merchantid-domain-association bereit, damit Apple die Domain verifizieren kann.</helpText>
+        </input-field>
     </card>
 
     <card>

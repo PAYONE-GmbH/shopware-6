@@ -19,6 +19,12 @@
             <tag name="controller.service_arguments" />
         </service>
 
+        <service id="PayonePayment\Provider\ApplePay\Storefront\Controller\DomainVerificationController">
+            <argument key="$configReader" type="service" id="PayonePayment\Components\ConfigReader\ConfigReaderInterface" />
+
+            <tag name="controller.service_arguments" />
+        </service>
+
         <service id="PayonePayment\Provider\ApplePay\Administration\Controller\CertificateController">
             <argument key="$certificateService" type="service" id="PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService" />
 
