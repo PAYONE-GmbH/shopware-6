@@ -5,7 +5,10 @@
                 {{ $t('payone-payment.applePay.certificate.title') }}
             </h4>
 
-            <p class="payone-apple-pay-certificate__description">
+            <p
+                v-if="!massEnablement"
+                class="payone-apple-pay-certificate__description"
+            >
                 {{ $t('payone-payment.applePay.certificate.description') }}
             </p>
         {% endblock %}

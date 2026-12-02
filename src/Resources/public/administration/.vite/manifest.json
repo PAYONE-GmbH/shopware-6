@@ -1,6 +1,6 @@
 {
   "main.js": {
-    "file": "assets/payone-payment-mNZZAR05.js",
+    "file": "assets/payone-payment-w3st-2FU.js",
     "name": "payone-payment",
     "src": "main.js",
     "isEntry": true,
@@ -36,7 +36,7 @@
     "isDynamicEntry": true
   },
   "module/payone-payment/component/payone-apple-pay-certificate/index.js": {
-    "file": "assets/index-D7NagkpR.js",
+    "file": "assets/index-C0A5-Q-V.js",
     "name": "index",
     "src": "module/payone-payment/component/payone-apple-pay-certificate/index.js",
     "isDynamicEntry": true,
