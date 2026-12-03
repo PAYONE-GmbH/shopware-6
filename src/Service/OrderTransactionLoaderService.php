@@ -24,7 +24,7 @@ readonly class OrderTransactionLoaderService
         $criteria->addAssociation('order');
         $criteria->addAssociation('order.currency');
         $criteria->addAssociation('order.language');
-        $criteria->addAssociation('order.billingAddress');
+        $criteria->addAssociation('order.billingAddress.country');
         $criteria->addAssociation('order.deliveries');
         $criteria->addAssociation('order.lineItems');
         $criteria->addAssociation('order.transactions');

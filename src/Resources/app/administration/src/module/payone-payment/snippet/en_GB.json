@@ -98,6 +98,46 @@
             }
         },
         "applePay": {
+            "supportedCardTypesMissing": "No card type is selected. Without card types Apple Pay is shown as not available to customers, so the plugin hides Apple Pay in the checkout. Select at least one card type under \"Supported Cards\".",
+            "certificate": {
+                "title": "Merchant identity certificate",
+                "description": "Upload the certificate (merchant_id.pem) and the private key (merchant_id.key) for the selected sales channel. Sales channels without their own files use the files from \"All Sales Channels\". The passphrase above is used for the key.",
+                "certificateLabel": "Certificate (.pem)",
+                "privateKeyLabel": "Private key (.key)",
+                "uploaded": "uploaded",
+                "notUploaded": "not uploaded",
+                "upload": "Upload file",
+                "replace": "Replace file",
+                "delete": "Delete files of this sales channel",
+                "sourceLabel": "Files in use",
+                "subjectLabel": "Certificate",
+                "validToLabel": "Valid until",
+                "source": {
+                    "salesChannel": "own files of this sales channel",
+                    "default": "files from \"All Sales Channels\"",
+                    "legacy": "manually placed files in config/apple-pay-cert/"
+                },
+                "status": {
+                    "configured": "The certificate is valid. Apple Pay can be offered in the checkout.",
+                    "missing": "No complete certificate is stored. Apple Pay is not offered in the checkout.",
+                    "expired": "The certificate has expired. Please upload a new certificate.",
+                    "keyMismatch": "The private key does not match the certificate or the passphrase is wrong.",
+                    "invalid": "The certificate could not be read."
+                },
+                "massEnablement": "Mass enablement is active: PAYONE creates the Apple Pay session, no own certificate is needed. Paste the domain verification file provided by PAYONE above.",
+                "uploadSuccess": "The file has been saved.",
+                "deleteSuccess": "The files have been deleted.",
+                "errors": {
+                    "invalid-type": "Unknown file type.",
+                    "empty-file": "The file is empty or could not be transferred.",
+                    "file-too-large": "The file is too large.",
+                    "invalid-certificate": "The file is not a valid PEM certificate.",
+                    "invalid-private-key": "The file is not a valid private key or the passphrase does not match.",
+                    "invalid-sales-channel": "Invalid sales channel.",
+                    "generic": "The action failed."
+                },
+                "help": "Create a certificate as described in the <a href=\"https://docs.payone.com/display/public/PLATFORM/Special+Remarks+-+Apple+Pay#SpecialRemarks-ApplePay-Onboarding\" target=\"_blank\" rel=\"noopener\">PAYONE documentation</a>. Create the PEM file with <code>openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem</code>."
+            },
             "cert": {
                 "notification": "The ApplePay merchant authentication requires a certificate/key-pair. Further information:<br />\n                            <a href=\"https://docs.payone.com/display/public/PLATFORM/Special+Remarks+-+Apple+Pay#SpecialRemarks-ApplePay-Onboarding\" target=\"_blank\">https://docs.payone.com/display/public/PLATFORM/Special+Remarks+-+Apple+Pay#SpecialRemarks-ApplePay-Onboarding</a><br/><br/>\n\n                            Create a pem-File afterwards by using the following command:<br />\n                            <pre>openssl x509 -inform der -in merchant_id.cer -out merchant_id.pem</pre><br/>\n                            Copy certificate <b>(merchant_id.pem)</b> and key <b>(merchant_id.key)</b> file into the following folder:<br/>\n                            <pre>%shopwareRoot%/config/apple-pay-cert</pre>"
             }

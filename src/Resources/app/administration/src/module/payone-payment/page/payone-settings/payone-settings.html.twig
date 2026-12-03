@@ -222,16 +222,23 @@
                             </div>
 
                             <mt-banner
-                                v-if="card.showFields && card.name === 'payment_apple_pay' && !isApplePayCertConfigured"
-                                variant="info"
-                                appearance="default"
+                                v-if="card.name === 'payment_applePay' && card.showFields && isApplePayCardTypesMissing(config)"
+                                class="payone-config__apple-pay-card-types-warning"
+                                variant="attention"
                                 :showIcon="true"
                                 :closable="false"
                             >
-                                <span
-                                    v-html="$t('payone-payment.applePay.cert.notification')"
-                                ></span>
+                                {{ $t('payone-payment.applePay.supportedCardTypesMissing') }}
                             </mt-banner>
+                        </template>
+
+                        <template #afterElements="{ card, config, inheritance }">
+                            <payone-apple-pay-certificate
+                                v-if="card.name === 'payment_applePay' && card.showFields"
+                                :sales-channel-id="$refs.systemConfig ? $refs.systemConfig.currentSalesChannelId : null"
+                                :passphrase="getApplePaySetting(config, inheritance, 'applePayCertPassphrase')"
+                                :mass-enablement="!!getApplePaySetting(config, inheritance, 'applePayMassEnablement')"
+                            />
                         </template>
                     </payone-payment-settings>
                 </sw-card-view>

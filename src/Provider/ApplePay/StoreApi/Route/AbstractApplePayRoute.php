@@ -13,6 +13,4 @@ abstract class AbstractApplePayRoute
     abstract public function getDecorated(): AbstractApplePayRoute;
 
     abstract public function validateMerchant(Request $request, SalesChannelContext $salesChannelContext): Response;
-
-    abstract public function process(Request $request, SalesChannelContext $salesChannelContext): Response;
 }

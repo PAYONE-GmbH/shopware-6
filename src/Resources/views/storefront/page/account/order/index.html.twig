@@ -3,7 +3,7 @@
 {# shopware-block: 38103671b0c8d761e93ce98241c9f2826046e465488e40a6e87637259120e2bb@v6.6.10.5 #}
 {% block page_checkout_confirm_form_submit %}
     {% if constant('PayonePayment\\Provider\\ApplePay\\PaymentMethod\\StandardPaymentMethod::UUID') == context.paymentMethod.id %}
-        {% sw_include '@Storefront/storefront/component/checkout/apple-pay-button.html.twig' with {'amount': page.order.amountTotal } %}
+        {% sw_include '@Storefront/storefront/component/checkout/apple-pay-button.html.twig' with {'amount': page.order.amountTotal, 'orderId': page.order.id } %}
 
         <button id="confirmFormSubmit"
                 class="submit--hidden d-none"

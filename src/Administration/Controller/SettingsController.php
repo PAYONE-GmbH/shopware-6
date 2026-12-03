@@ -9,7 +9,7 @@ use PayonePayment\PaymentMethod\PaymentMethodInterface;
 use PayonePayment\PaymentMethod\PaymentMethodRegistry;
 use PayonePayment\Payone\Client\Exception\PayoneRequestException;
 use PayonePayment\Payone\Client\PayoneClientInterface;
-use PayonePayment\Provider\ApplePay\StoreApi\Route\ApplePayRoute;
+use PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService;
 use PayonePayment\RequestParameter\RequestParameterEnricherChain;
 use PayonePayment\RequestParameter\TestRequestParameterEnricher;
 use Psr\Log\LoggerInterface;
@@ -37,7 +37,7 @@ class SettingsController extends AbstractController
         private readonly PayoneClientInterface $client,
         private readonly EntityRepository $stateMachineTransitionRepository,
         private readonly LoggerInterface $logger,
-        private readonly string $kernelDirectory,
+        private readonly ApplePayCertificateService $applePayCertificateService,
         private readonly EntityRepository $paymentMethodRepository,
         private readonly TestRequestParameterEnricher $requestParameterEnricher,
         private readonly RequestParameterEnricherChain $testEnrichers,
@@ -137,17 +137,16 @@ class SettingsController extends AbstractController
         name: 'api.action.payone_payment.check.apple_pay_cert',
         methods: [ 'GET' ],
     )]
-    public function checkApplePayCert(): JsonResponse
+    public function checkApplePayCert(Request $request): JsonResponse
     {
-        if (!\file_exists($this->kernelDirectory . ApplePayRoute::CERT_FOLDER . 'merchant_id.key')) {
+        $salesChannelId = $request->query->get('salesChannelId');
+        $salesChannelId = \is_string($salesChannelId) && '' !== $salesChannelId ? $salesChannelId : null;
+
+        if (!$this->applePayCertificateService->isConfigured($salesChannelId)) {
             return new JsonResponse([ 'success' => false ], 404);
         }
 
-        if (!\file_exists($this->kernelDirectory . ApplePayRoute::CERT_FOLDER . 'merchant_id.pem')) {
-            return new JsonResponse([ 'success' => false ], 404);
-        }
-
-        return new JsonResponse(['success' => true], 200);
+        return new JsonResponse([ 'success' => true ], 200);
     }
 
     private function getPaymentParameters(string $paymentClass): array

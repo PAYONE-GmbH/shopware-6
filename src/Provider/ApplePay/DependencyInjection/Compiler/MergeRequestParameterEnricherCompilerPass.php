@@ -22,5 +22,11 @@ class MergeRequestParameterEnricherCompilerPass implements
             'payone.request_enricher_chain.pay.apple_pay.standard',
             'payone.request_enricher.pay.apple_pay.standard',
         );
+
+        $this->merge($container,
+            'payone.request_enricher_chain.session.apple_pay.init',
+            'payone.request_enricher.session.apple_pay.init',
+            generalTag: 'payone.request_enricher.system.general',
+        );
     }
 }

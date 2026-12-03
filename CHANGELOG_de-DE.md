@@ -576,3 +576,23 @@ Bugfixes
 
 * Problem behoben, bei dem Versandkosten-Rabatte nicht in den übermittelten Positionen enthalten waren, wodurch Klarna solche Bestellungen abgelehnt hat
 * Übermittelten Bundesstaat der Lieferadresse für einige Länder korrigiert, z. B. Argentinien, Mexiko und Indien
+
+# 7.5.0
+
+Neue Funktionen
+
+* Apple Pay: Das Merchant-Identity-Zertifikat und der private Schlüssel können jetzt in den Plugin-Einstellungen hochgeladen werden, für alle Verkaufskanäle oder je Verkaufskanal. Die Dateien werden beim Hochladen geprüft und im privaten Dateisystem gespeichert. Dateien in `config/apple-pay-cert/` werden weiterhin als Fallback verwendet.
+* Apple Pay: Der Inhalt der Datei zur Domain-Verifizierung aus dem Apple-Developer-Portal kann jetzt in den Plugin-Einstellungen eingefügt werden. Der Shop stellt ihn unter `/.well-known/apple-developer-merchantid-domain-association` bereit, die Datei muss also nicht mehr auf den Server hochgeladen werden.
+* Apple Pay: Neue Einstellung, um Apple Pay ohne eigenen Apple-Developer-Account zu nutzen (Mass Enablement). PAYONE erstellt dann die Apple-Pay-Session, ein eigenes Händlerzertifikat wird nicht benötigt. Voraussetzung ist die Freischaltung durch PAYONE; derzeit nur im Live-Modus verfügbar.
+
+Fehlerbehebung
+
+* Apple Pay: Die Bestellung wird jetzt vor der Autorisierung der Zahlung angelegt. Die Autorisierung verwendet die echte Bestellnummer als Referenz, sodass genehmigte Apple-Pay-Zahlungen nicht mehr ohne Bestellung im Shop bleiben können.
+* Apple Pay: Das Apple-Pay-Fenster zeigt jetzt einen Fehler an, wenn die Bestellung oder die Zahlung fehlschlägt, statt Erfolg zu melden.
+* Apple Pay: Für die Händler-Validierung werden nur noch Apple-Pay-Gateway-URLs akzeptiert.
+* Apple Pay: Die Store-API-Route `store-api.payone.apple-pay.validate-merchant` ist wieder aufrufbar.
+* Apple Pay: Apple Pay wird im Checkout nicht mehr angeboten, wenn keine unterstützte Kartenart eingestellt ist (Apple Pay meldet die Zahlart dann als nicht verfügbar). Die Plugin-Einstellungen zeigen in diesem Fall einen Warnhinweis.
+
+Breaking Changes
+
+* Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` / `store-api.payone.apple-pay.process` und `AbstractApplePayRoute::process()` wurden entfernt. Die Storefront verwendet jetzt `frontend.payone.apple-pay.place-order`.

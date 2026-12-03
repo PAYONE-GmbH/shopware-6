@@ -19,7 +19,6 @@ export default {
             isTesting: false,
             isSaveSuccessful: false,
             isTestSuccessful: false,
-            isApplePayCertConfigured: true,
             isSupportModalOpen: false,
             stateMachineTransitionActions: [],
             displayStatusMapping: {},
@@ -38,10 +37,36 @@ export default {
 
     methods: {
         createdComponent() {
-            this.PayonePaymentSettingsService.hasApplePayCert()
-                .then((result) => {
-                    this.isApplePayCertConfigured = result;
-                });
+        },
+
+        getApplePaySetting(config, inheritance, field) {
+            const key = `PayonePayment.settings.${field}`;
+            const value = config ? config[key] : undefined;
+
+            if (value !== undefined && value !== null && value !== '') {
+                return value;
+            }
+
+            return inheritance ? (inheritance[key] ?? null) : null;
+        },
+
+        /**
+         * Without supported card types Apple Pay reports the payment method as not available on the device,
+         * the plugin then hides Apple Pay in the checkout.
+         */
+        isApplePayCardTypesMissing(config) {
+            const key = 'PayonePayment.settings.applePaySupportedCardTypes';
+            const hasCardTypes = value => Array.isArray(value) && value.some(cardType => !!cardType);
+
+            if (config && hasCardTypes(config[key])) {
+                return false;
+            }
+
+            const systemConfig = this.$refs.systemConfig;
+            const inheritance = systemConfig && systemConfig.actualConfigData ? systemConfig.actualConfigData.null : null;
+            const isDefaultSalesChannel = !systemConfig || !systemConfig.currentSalesChannelId;
+
+            return isDefaultSalesChannel || !inheritance || !hasCardTypes(inheritance[key]);
         },
 
         saveFinish() {
