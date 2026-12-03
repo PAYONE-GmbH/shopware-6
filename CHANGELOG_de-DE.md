@@ -591,6 +591,7 @@ Fehlerbehebung
 * Apple Pay: Das Apple-Pay-Fenster zeigt jetzt einen Fehler an, wenn die Bestellung oder die Zahlung fehlschlägt, statt Erfolg zu melden.
 * Apple Pay: Für die Händler-Validierung werden nur noch Apple-Pay-Gateway-URLs akzeptiert.
 * Apple Pay: Die Store-API-Route `store-api.payone.apple-pay.validate-merchant` ist wieder aufrufbar.
+* Apple Pay: Apple Pay wird im Checkout nicht mehr angeboten, wenn keine unterstützte Kartenart eingestellt ist (Apple Pay meldet die Zahlart dann als nicht verfügbar). Die Plugin-Einstellungen zeigen in diesem Fall einen Warnhinweis.
 
 Breaking Changes
 

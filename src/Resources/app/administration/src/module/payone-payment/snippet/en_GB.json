@@ -98,6 +98,7 @@
             }
         },
         "applePay": {
+            "supportedCardTypesMissing": "No card type is selected. Without card types Apple Pay is shown as not available to customers, so the plugin hides Apple Pay in the checkout. Select at least one card type under \"Supported Cards\".",
             "certificate": {
                 "title": "Merchant identity certificate",
                 "description": "Upload the certificate (merchant_id.pem) and the private key (merchant_id.key) for the selected sales channel. Sales channels without their own files use the files from \"All Sales Channels\". The passphrase above is used for the key.",

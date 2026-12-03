@@ -604,6 +604,7 @@ Bugfixes
 * Apple Pay: The Apple Pay sheet now shows an error if the order or the payment fails, instead of reporting success.
 * Apple Pay: Only Apple Pay gateway URLs are accepted for the merchant validation.
 * Apple Pay: The store API route `store-api.payone.apple-pay.validate-merchant` is callable again.
+* Apple Pay: Apple Pay is no longer offered in the checkout if no supported card type is configured (Apple Pay then reports the payment method as not available). The plugin settings show a warning in this case.
 
 Breaking Changes
 

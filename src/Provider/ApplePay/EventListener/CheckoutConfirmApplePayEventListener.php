@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PayonePayment\Provider\ApplePay\EventListener;
 
+use PayonePayment\Components\ConfigReader\ConfigReaderInterface;
 use PayonePayment\EventListener\RemovesPaymentMethod;
 use PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService;
 use PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService;
@@ -17,9 +18,12 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
 {
     use RemovesPaymentMethod;
 
+    final public const SUPPORTED_CARD_TYPES_CONFIG_KEY = 'applePaySupportedCardTypes';
+
     public function __construct(
         private readonly ApplePayCertificateService $certificateService,
         private readonly ApplePaySessionService $sessionService,
+        private readonly ConfigReaderInterface $configReader,
     ) {
     }
 
@@ -44,6 +48,7 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
 
         if (
             $this->isBrowserSupported($userAgent)
+            && $this->hasSupportedCardTypes($salesChannelId)
             && (
                 $this->sessionService->isEnabled($salesChannelId)
                 || $this->certificateService->isConfigured($salesChannelId)
@@ -55,6 +60,20 @@ class CheckoutConfirmApplePayEventListener implements EventSubscriberInterface
         $paymentMethods = $this->removePaymentMethod($paymentMethods, StandardPaymentMethod::UUID);
 
         $event->getPage()->setPaymentMethods($paymentMethods);
+    }
+
+    /**
+     * Without supported networks Apple Pay reports the payment method as not available on the device.
+     */
+    private function hasSupportedCardTypes(string $salesChannelId): bool
+    {
+        $cardTypes = $this->configReader->read($salesChannelId)->get(self::SUPPORTED_CARD_TYPES_CONFIG_KEY, []);
+
+        if (!\is_array($cardTypes)) {
+            return false;
+        }
+
+        return [] !== \array_filter($cardTypes, static fn (mixed $cardType): bool => \is_string($cardType) && '' !== $cardType);
     }
 
     private function isBrowserSupported(string $userAgent): bool

@@ -98,6 +98,7 @@
             }
         },
         "applePay": {
+            "supportedCardTypesMissing": "Es ist keine Kartenart ausgewählt. Ohne Kartenarten wird Apple Pay Kunden als nicht verfügbar angezeigt, das Plugin blendet Apple Pay im Checkout deshalb aus. Wählen Sie unter \"Unterstützte Kartentypen\" mindestens eine Kartenart aus.",
             "certificate": {
                 "title": "Merchant-Identity-Zertifikat",
                 "description": "Laden Sie das Zertifikat (merchant_id.pem) und den privaten Schlüssel (merchant_id.key) für den gewählten Verkaufskanal hoch. Verkaufskanäle ohne eigene Dateien nutzen die Dateien aus „Alle Verkaufskanäle“. Die Passphrase oben wird für den Schlüssel verwendet.",

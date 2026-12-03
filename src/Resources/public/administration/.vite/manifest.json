@@ -1,6 +1,6 @@
 {
   "main.js": {
-    "file": "assets/payone-payment-w3st-2FU.js",
+    "file": "assets/payone-payment-CLToQXvI.js",
     "name": "payone-payment",
     "src": "main.js",
     "isEntry": true,
@@ -81,7 +81,7 @@
     ]
   },
   "module/payone-payment/page/payone-settings/index.js": {
-    "file": "assets/index-DmfhKQnh.js",
+    "file": "assets/index-CSQnLR6i.js",
     "name": "index",
     "src": "module/payone-payment/page/payone-settings/index.js",
     "isDynamicEntry": true,

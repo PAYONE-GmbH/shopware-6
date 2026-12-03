@@ -8,6 +8,7 @@
         <service id="PayonePayment\Provider\ApplePay\EventListener\CheckoutConfirmApplePayEventListener">
             <argument key="$certificateService" type="service" id="PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService" />
             <argument key="$sessionService" type="service" id="PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService" />
+            <argument key="$configReader" type="service" id="PayonePayment\Components\ConfigReader\ConfigReader" />
 
             <tag name="kernel.event_subscriber" />
         </service>

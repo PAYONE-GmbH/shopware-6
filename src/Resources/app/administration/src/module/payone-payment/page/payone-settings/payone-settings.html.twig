@@ -220,6 +220,16 @@
                                     ></mt-icon>
                                 </a>
                             </div>
+
+                            <mt-banner
+                                v-if="card.name === 'payment_applePay' && card.showFields && isApplePayCardTypesMissing(config)"
+                                class="payone-config__apple-pay-card-types-warning"
+                                variant="attention"
+                                :showIcon="true"
+                                :closable="false"
+                            >
+                                {{ $t('payone-payment.applePay.supportedCardTypesMissing') }}
+                            </mt-banner>
                         </template>
 
                         <template #afterElements="{ card, config, inheritance }">
