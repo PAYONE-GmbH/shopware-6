@@ -15,6 +15,7 @@ use PayonePayment\RequestParameter\PaymentRequestEnricher;
 use PayonePayment\Service\CustomerDataPersistorService;
 use PayonePayment\Service\OrderTransactionLoaderService;
 use PayonePayment\Struct\PaymentTransaction;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\Checkout\Cart\SalesChannel\CartService;
 use Shopware\Core\Checkout\Order\Aggregate\OrderTransaction\OrderTransactionEntity;
 use Shopware\Core\Checkout\Order\OrderEntity;
@@ -43,6 +44,7 @@ readonly class PaymentHandlerPayExecutor implements PaymentHandlerPayExecutorInt
         protected PayoneClientInterface $client,
         protected OrderActionLogDataHandler $orderActionLogDataHandler,
         protected CartService $cartService,
+        protected LoggerInterface|null $logger = null,
     ) {
     }
 
@@ -119,8 +121,14 @@ readonly class PaymentHandlerPayExecutor implements PaymentHandlerPayExecutorInt
         } catch (PayoneRequestException|\Throwable $exception) {
             $deviceFingerprintService?->deleteDeviceIdentToken();
 
-            $message = $exception instanceof PayoneRequestException
-                ? $exception->getResponse()['error']['CustomerMessage']
+            $this->logPaymentError($exception, $payoneRequest->all(), $order, $paymentHandler);
+
+            $customerMessage = $exception instanceof PayoneRequestException
+                ? ($exception->getResponse()['error']['CustomerMessage'] ?? null)
+                : null;
+
+            $message = \is_string($customerMessage) && '' !== $customerMessage
+                ? $customerMessage
                 : $this->translator->trans('PayonePayment.errorMessages.genericError')
             ;
 
@@ -154,5 +162,45 @@ readonly class PaymentHandlerPayExecutor implements PaymentHandlerPayExecutorInt
     protected function getAuthorizationMethod(string $salesChannelId, string $configKey, string $default): string
     {
         return $this->configReader->read($salesChannelId)->getString($configKey, $default);
+    }
+
+    /**
+     * Logs why the authorization failed. Only non-sensitive parameters are logged: no payment
+     * tokens, card or bank data, credentials or personal data.
+     *
+     * @param array<string, mixed> $request
+     */
+    protected function logPaymentError(
+        \Throwable $exception,
+        array $request,
+        OrderEntity $order,
+        PaymentHandlerInterface $paymentHandler,
+    ): void {
+        if (null === $this->logger) {
+            return;
+        }
+
+        $context = [
+            'orderNumber'    => $order->getOrderNumber(),
+            'paymentHandler' => $paymentHandler::class,
+            'request'        => $request['request'] ?? null,
+            'clearingtype'   => $request['clearingtype'] ?? null,
+            'wallettype'     => $request['wallettype'] ?? null,
+            'mode'           => $request['mode'] ?? null,
+        ];
+
+        if ($exception instanceof PayoneRequestException) {
+            $response = $exception->getResponse();
+            $error    = \is_array($response['error'] ?? null) ? $response['error'] : $response;
+
+            $context['errorCode']    = $error['ErrorCode'] ?? $error['errorcode'] ?? null;
+            $context['errorMessage'] = $error['ErrorMessage'] ?? $error['errormessage'] ?? $exception->getMessage();
+            $context['txid']         = $response['txid'] ?? null;
+        } else {
+            $context['exception'] = $exception::class;
+            $context['message']   = $exception->getMessage();
+        }
+
+        $this->logger->error('PAYONE payment failed.', $context);
     }
 }

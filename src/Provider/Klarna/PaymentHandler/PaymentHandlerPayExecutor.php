@@ -24,6 +24,7 @@ use Shopware\Core\Framework\DataAbstractionLayer\EntityRepository;
 use Shopware\Core\Framework\DataAbstractionLayer\Search\Criteria;
 use Shopware\Core\Framework\Struct\Struct;
 use Shopware\Core\Framework\Validation\DataBag\RequestDataBag;
+use Psr\Log\LoggerInterface;
 use Shopware\Core\System\SalesChannel\Context\SalesChannelContextRestorer;
 use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -44,6 +45,7 @@ readonly class PaymentHandlerPayExecutor extends StandardPaymentHandlerPayExecut
         PayoneClientInterface $client,
         OrderActionLogDataHandler $orderActionLogDataHandler,
         CartService $cartService,
+        LoggerInterface|null $logger = null,
     ) {
         parent::__construct(
             $configReader,
@@ -56,6 +58,7 @@ readonly class PaymentHandlerPayExecutor extends StandardPaymentHandlerPayExecut
             $client,
             $orderActionLogDataHandler,
             $cartService,
+            $logger,
         );
     }
 
