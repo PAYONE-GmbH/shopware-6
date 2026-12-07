@@ -40,6 +40,14 @@ jobs:
                   - 'v6.7.6.2'
                   - 'v6.7.7.1'
                   - 'v6.7.8.1'
+                # PHP 8.5 is only supported from Shopware 6.7.6 on
+                exclude:
+                  - { php-version: '8.5', shopware-version: 'v6.7.0.1' }
+                  - { php-version: '8.5', shopware-version: 'v6.7.1.2' }
+                  - { php-version: '8.5', shopware-version: 'v6.7.2.2' }
+                  - { php-version: '8.5', shopware-version: 'v6.7.3.1' }
+                  - { php-version: '8.5', shopware-version: 'v6.7.4.2' }
+                  - { php-version: '8.5', shopware-version: 'v6.7.5.1' }
             fail-fast: false
             max-parallel: 10
         services:
