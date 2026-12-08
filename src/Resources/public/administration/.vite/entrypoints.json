@@ -4,11 +4,12 @@
     "payone-payment": {
       "css": [],
       "dynamic": [
+        "/bundles/payonepayment/administration/assets/index-C0A5-Q-V.js",
         "/bundles/payonepayment/administration/assets/index-O5u190iO.js",
         "/bundles/payonepayment/administration/assets/index-BTrSYjkY.js",
         "/bundles/payonepayment/administration/assets/index-C342mQzj.js",
         "/bundles/payonepayment/administration/assets/index-DvIOCrYt.js",
-        "/bundles/payonepayment/administration/assets/index-BLVpOUYz.js",
+        "/bundles/payonepayment/administration/assets/index-CSQnLR6i.js",
         "/bundles/payonepayment/administration/assets/index-DRJqZZu2.js",
         "/bundles/payonepayment/administration/assets/index-BRtyPmhG.js",
         "/bundles/payonepayment/administration/assets/index-DJdhlxrB.js",
@@ -21,7 +22,7 @@
         "/bundles/payonepayment/administration/assets/index-z3jAkgAL.js"
       ],
       "js": [
-        "/bundles/payonepayment/administration/assets/payone-payment-IXzGJ3KQ.js"
+        "/bundles/payonepayment/administration/assets/payone-payment-CLToQXvI.js"
       ],
       "legacy": false,
       "preload": []

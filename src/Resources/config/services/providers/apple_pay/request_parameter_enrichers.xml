@@ -6,10 +6,6 @@
 >
     <services>
         <service id="PayonePayment\Provider\ApplePay\RequestParameter\Enricher\AuthorizeRequestParameterEnricher">
-            <argument key="$serviceAccessor" type="service" id="PayonePayment\Payone\RequestParameter\Builder\RequestBuilderServiceAccessor" />
-            <argument key="$cartService" type="service" id="Shopware\Core\Checkout\Cart\SalesChannel\CartService" />
-            <argument key="$numberRangeValueGenerator" type="service" id="Shopware\Core\System\NumberRange\ValueGenerator\NumberRangeValueGeneratorInterface" />
-
             <tag name="payone.request_enricher.pay.apple_pay.standard" />
         </service>
 
@@ -21,11 +17,13 @@
         </service>
 
         <service id="PayonePayment\Provider\ApplePay\RequestParameter\Enricher\PreAuthorizeRequestParameterEnricher">
-            <argument key="$serviceAccessor" type="service" id="PayonePayment\Payone\RequestParameter\Builder\RequestBuilderServiceAccessor" />
-            <argument key="$cartService" type="service" id="Shopware\Core\Checkout\Cart\SalesChannel\CartService" />
-            <argument key="$numberRangeValueGenerator" type="service" id="Shopware\Core\System\NumberRange\ValueGenerator\NumberRangeValueGeneratorInterface" />
-
             <tag name="payone.request_enricher.pay.apple_pay.standard" />
+        </service>
+
+        <service id="PayonePayment\Provider\ApplePay\RequestParameter\Enricher\InitSessionRequestParameterEnricher">
+            <argument key="$configReader" type="service" id="PayonePayment\Components\ConfigReader\ConfigReaderInterface" />
+
+            <tag name="payone.request_enricher.session.apple_pay.init" />
         </service>
 
         <service id="PayonePayment\Provider\ApplePay\RequestParameter\Enricher\Standard\TestCredentialsRequestParameterEnricher">

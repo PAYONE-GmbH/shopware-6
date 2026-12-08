@@ -17,6 +17,7 @@
             <argument type="service" id="PayonePayment\Payone\Client\PayoneClient" />
             <argument type="service" id="PayonePayment\DataHandler\OrderActionLogDataHandler" />
             <argument type="service" id="Shopware\Core\Checkout\Cart\SalesChannel\CartService" />
+            <argument type="service" id="monolog.logger.payone" />
         </service>
 
         <!-- Direct Debit -->

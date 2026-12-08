@@ -589,3 +589,26 @@ Bugfixes
 
 * Fixed an issue where shipping cost discounts were not included in the transmitted line items, which caused Klarna to decline such orders
 * Fixed the transmitted shipping state for some countries, e.g. Argentina, Mexico and India
+
+# 7.5.0
+
+New Features
+
+* Apple Pay: Mass enablement, Apple Pay can now be used without an own Apple developer account (requires activation by PAYONE, live mode only)
+* Apple Pay: Upload of the merchant identity certificate and private key in the plugin settings, globally or per sales channel
+* Apple Pay: The domain verification file can be entered in the plugin settings and is served by the shop
+
+Bugfixes
+
+* Apple Pay: Fixed approved payments without an order in the shop, the order is now created before the authorization
+* Apple Pay: The Apple Pay sheet now shows an error if the order or the payment fails
+* Apple Pay: The payment method is no longer offered if no supported card type is configured, the plugin settings show a warning
+* Apple Pay: The store API route for the merchant validation is callable again
+* Apple Pay: Only Apple Pay URLs are accepted for the merchant validation
+
+Maintenance
+
+* Failed payments are now logged with the PAYONE error code and message in the PAYONE log
+* Apple Pay: Removed the routes `frontend.payone.apple-pay.process-payment` and `store-api.payone.apple-pay.process`, use `frontend.payone.apple-pay.place-order` instead
+* CI: Skipped PHP 8.5 jobs for Shopware versions before 6.7.6
+* Tested with 6.7.16.2

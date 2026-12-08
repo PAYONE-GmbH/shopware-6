@@ -45,7 +45,7 @@
             <argument type="service" id="PayonePayment\Payone\Client\PayoneClient" />
             <argument type="service" id="state_machine_transition.repository" />
             <argument type="service" id="monolog.logger.payone" />
-            <argument type="string">%kernel.project_dir%</argument>
+            <argument type="service" id="PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService" />
             <argument type="service" id="payment_method.repository" />
             <argument type="service" id="PayonePayment\RequestParameter\TestRequestParameterEnricher" />
             <argument type="service" id="payone.request_enricher_chain.test" />

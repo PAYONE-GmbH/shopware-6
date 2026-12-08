@@ -5,17 +5,12 @@
     xsi:schemaLocation="http://symfony.com/schema/dic/services https://symfony.com/schema/dic/services/services-1.0.xsd"
 >
     <services>
-        <service id="PayonePayment\Provider\ApplePay\StoreApi\Route\ApplePayRoute">
-            <argument type="service" id="PayonePayment\RequestParameter\PaymentRequestEnricher" />
-            <argument type="service" id="payone.request_enricher_chain.pay.apple_pay.standard" />
-            <argument type="service" id="PayonePayment\Provider\ApplePay\PaymentHandler\StandardPaymentHandler" />
-            <argument type="service" id="Shopware\Core\Checkout\Cart\SalesChannel\CartService" />
-            <argument type="service" id="PayonePayment\Service\OrderLoaderService" />
-            <argument type="service" id="payone.app_system.guzzle" />
-            <argument type="service" id="monolog.logger.payone" />
-            <argument type="service" id="PayonePayment\Payone\Client\PayoneClient" />
-            <argument type="service" id="PayonePayment\Components\ConfigReader\ConfigReader" />
-            <argument type="string">%kernel.project_dir%</argument>
+        <service id="PayonePayment\Provider\ApplePay\StoreApi\Route\ApplePayRoute" public="true">
+            <argument key="$httpClient" type="service" id="payone.app_system.guzzle" />
+            <argument key="$logger" type="service" id="monolog.logger.payone" />
+            <argument key="$configReader" type="service" id="PayonePayment\Components\ConfigReader\ConfigReader" />
+            <argument key="$certificateService" type="service" id="PayonePayment\Provider\ApplePay\Certificate\ApplePayCertificateService" />
+            <argument key="$sessionService" type="service" id="PayonePayment\Provider\ApplePay\MassEnablement\ApplePaySessionService" />
         </service>
 
         <service

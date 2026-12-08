@@ -576,3 +576,26 @@ Bugfixes
 
 * Problem behoben, bei dem Versandkosten-Rabatte nicht in den übermittelten Positionen enthalten waren, wodurch Klarna solche Bestellungen abgelehnt hat
 * Übermittelten Bundesstaat der Lieferadresse für einige Länder korrigiert, z. B. Argentinien, Mexiko und Indien
+
+# 7.5.0
+
+Neue Funktionen
+
+* Apple Pay: Mass Enablement, Apple Pay kann jetzt ohne eigenen Apple-Developer-Account genutzt werden (Freischaltung durch PAYONE nötig, nur im Live-Modus)
+* Apple Pay: Upload des Merchant-Identity-Zertifikats und des privaten Schlüssels in den Plugin-Einstellungen, global oder je Verkaufskanal
+* Apple Pay: Die Datei zur Domain-Verifizierung kann in den Plugin-Einstellungen hinterlegt werden und wird vom Shop bereitgestellt
+
+Fehlerbehebung
+
+* Apple Pay: Genehmigte Zahlungen ohne Bestellung im Shop behoben, die Bestellung wird jetzt vor der Autorisierung angelegt
+* Apple Pay: Das Apple-Pay-Fenster zeigt jetzt einen Fehler an, wenn die Bestellung oder die Zahlung fehlschlägt
+* Apple Pay: Die Zahlart wird nicht mehr angeboten, wenn keine unterstützte Kartenart eingestellt ist, die Plugin-Einstellungen zeigen einen Warnhinweis
+* Apple Pay: Die Store-API-Route für die Händler-Validierung ist wieder aufrufbar
+* Apple Pay: Für die Händler-Validierung werden nur noch Apple-Pay-URLs akzeptiert
+
+Wartung
+
+* Fehlgeschlagene Zahlungen werden jetzt mit Fehlercode und Fehlermeldung von PAYONE im PAYONE-Log protokolliert
+* Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` und `store-api.payone.apple-pay.process` wurden entfernt, stattdessen `frontend.payone.apple-pay.place-order` verwenden
+* CI: PHP-8.5-Jobs für Shopware-Versionen vor 6.7.6 werden übersprungen
+* Getestet mit 6.7.16.2

@@ -2,25 +2,25 @@
     {% if constant('PayonePayment\\Provider\\ApplePay\\PaymentMethod\\StandardPaymentMethod::UUID') in page.paymentMethods|keys %}
         <script src="https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js"></script>
 
-        <input type="hidden" name="status" value=""/>
-        <input type="hidden" name="txid" value=""/>
-        <input type="hidden" name="userid" value=""/>
-        <input type="hidden" name="response" value=""/>
-        <input type="hidden" name="orderId" value="{{ page.order.id }}"/>
+        {% set payoneApplePayBillingAddress = context.customer.activeBillingAddress ?? context.customer.defaultBillingAddress %}
+        {% set payoneApplePayOptions = {
+            countryCode: payoneApplePayBillingAddress.country.iso,
+            currencyCode: context.currency.isoCode,
+            supportedNetworks: config('PayonePayment.settings.applePaySupportedCardTypes') ?? [],
+            total: {
+                label: config('core.basicInformation.shopName'),
+                amount: amount|number_format(context.currency.itemRounding.decimals, '.', ''),
+            },
+        } %}
 
         <apple-pay-button
             data-validate-merchant-url="{{ path('frontend.payone.apple-pay.validate-merchant') }}"
-            data-process-payment-url="{{ path('frontend.payone.apple-pay.process-payment') }}"
-            data-payone-payment-apple-pay-options='{
-                "countryCode": "{{ context.customer.defaultBillingAddress.country.iso }}",
-                "currencyCode": "{{ context.currency.isoCode }}",
-                "supportedNetworks": {{ config('PayonePayment.settings.applePaySupportedCardTypes')|json_encode() }},
-                "total": {
-                    "label": "{{ config('core.basicInformation.shopName') }}",
-                    "amount": "{{ amount }}"
-                }
-            }'
-            buttonstyle="black" type="checkout-out" locale="{{ app.request.locale }}"
+            data-place-order-url="{{ path('frontend.payone.apple-pay.place-order') }}"
+            data-order-id="{{ orderId|default('') }}"
+            data-payone-payment-apple-pay-options="{{ payoneApplePayOptions|json_encode }}"
+            buttonstyle="black"
+            type="check-out"
+            locale="{{ app.request.locale }}"
         ></apple-pay-button>
     {% endif %}
 {% endblock %}

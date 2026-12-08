@@ -1,7 +1,15 @@
 /* eslint-disable import/no-unresolved */
+/* global ApplePaySession */
 
 const Plugin = window.PluginBaseClass;
 
+/**
+ * Apple Pay checkout.
+ *
+ * The order is created first and the payment is authorized afterwards with the real order
+ * (one request to "place-order"). The Apple Pay sheet is only completed with success when
+ * the shop confirmed both steps, otherwise it is completed with a failure.
+ */
 export default class PayonePaymentApplePay extends Plugin {
     static options = {
         countryCode: '',
@@ -11,141 +19,185 @@ export default class PayonePaymentApplePay extends Plugin {
         total: {
             label: '',
             type: 'final',
-            amount: '0.01'
+            amount: '0.01',
         },
     };
 
-    static session;
-    static client;
-    static validateMerchantUrl;
-    static processPaymentUrl;
-    static orderForm;
-
     init() {
-        if(this.options.supportedNetworks === null) {
-            this.options.supportedNetworks = [];
-        }
-
         this.validateMerchantUrl = this.el.dataset.validateMerchantUrl;
-        this.processPaymentUrl = this.el.dataset.processPaymentUrl;
+        this.placeOrderUrl = this.el.dataset.placeOrderUrl;
+        this.orderId = this.el.dataset.orderId || '';
         this.orderForm = document.querySelector('#confirmOrderForm');
+        this.errorContainer = document.querySelector('#payone-apple-pay-error');
+        this.session = null;
+        this.isProcessing = false;
 
-        this._registerEventHandler();
+        this.el.addEventListener('click', this._onButtonClick.bind(this));
     }
 
-    createSession() {
-        try {
-            this.session = new ApplePaySession(3, this.options);
-        }
-        catch (e) {
-            this.handleErrorOnPayment();
+    _onButtonClick(event) {
+        event.preventDefault();
+
+        if (this.isProcessing) {
             return;
         }
 
-        this.session.onvalidatemerchant  = this.validateMerchant.bind(this);
-        this.session.onpaymentauthorized = this.authorizePayment.bind(this);
-    }
+        if (this.orderForm && !this.orderForm.reportValidity()) {
+            return;
+        }
 
-    performPayment() {
+        this._hideError();
+
+        try {
+            this.session = new ApplePaySession(3, this._getPaymentRequest());
+        } catch (e) {
+            this._showError();
+
+            return;
+        }
+
+        this.session.onvalidatemerchant = this._onValidateMerchant.bind(this);
+        this.session.onpaymentauthorized = this._onPaymentAuthorized.bind(this);
+        this.session.oncancel = () => {
+            this.session = null;
+        };
+
         this.session.begin();
     }
 
-    validateMerchant(event) {
-        const validationUrl = event.validationURL;
+    _getPaymentRequest() {
+        const supportedNetworks = Array.isArray(this.options.supportedNetworks)
+            ? this.options.supportedNetworks
+            : [];
 
-        fetch(this.validateMerchantUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
+        return {
+            countryCode: this.options.countryCode,
+            currencyCode: this.options.currencyCode,
+            supportedNetworks: supportedNetworks,
+            merchantCapabilities: this.options.merchantCapabilities,
+            total: {
+                label: this.options.total.label,
+                type: 'final',
+                amount: String(this.options.total.amount),
             },
-            body: JSON.stringify({ validationUrl: validationUrl })
-        })
-            .then(response => response.text())
-            .then((response) => {
-                let merchantSession = null;
+        };
+    }
 
-                try {
-                    merchantSession = JSON.parse(response);
-                } catch (e) {
-                    this.handleErrorOnPayment();
-                    return;
-                }
-
-                if (!merchantSession || !merchantSession.merchantSessionIdentifier || !merchantSession.signature) {
-                    this.handleErrorOnPayment();
-                    return;
-                }
-
-                this.session.completeMerchantValidation(merchantSession);
+    async _onValidateMerchant(event) {
+        try {
+            const response = await fetch(this.validateMerchantUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ validationUrl: event.validationURL }),
             });
+
+            if (!response.ok) {
+                throw new Error(`Merchant validation failed with status ${response.status}`);
+            }
+
+            const merchantSession = await response.json();
+
+            if (!merchantSession || !merchantSession.merchantSessionIdentifier || !merchantSession.signature) {
+                throw new Error('Invalid merchant session');
+            }
+
+            this.session.completeMerchantValidation(merchantSession);
+        } catch (e) {
+            this._abortSession();
+            this._showError();
+        }
     }
 
-    handleErrorOnPayment() {
-        const errorContainer = document.querySelector('#payone-apple-pay-error');
-        errorContainer.style.display = 'block';
-        errorContainer.scrollIntoView({block: 'start'});
-    }
+    async _onPaymentAuthorized(event) {
+        this.isProcessing = true;
 
-    authorizePayment(event) {
-        let orderId = this.orderForm.querySelector('input[name=\'orderId\']').value;
+        const body = this.orderForm ? new FormData(this.orderForm) : new FormData();
+        body.set('applePayToken', JSON.stringify(event.payment.token));
 
-        fetch(this.processPaymentUrl, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ token: event.payment.token, orderId: orderId })
-        })
-            .then(response => response.text())
-            .then((response) => {
-                this.completePayment(response);
-                this.orderForm.submit();
-            });
-    }
+        if (this.orderId) {
+            body.set('orderId', this.orderId);
+        }
 
-    completePayment(response) {
-        let txid = '';
-        let status = '';
-        let userid = '';
+        let result = null;
 
         try {
-            let responseData = JSON.parse(response);
-            status = responseData.status;
-            txid = responseData.txid;
-            userid = responseData.userid;
-        } catch (e) {
-            this.orderForm.submit();
-        }
-
-        this.updateFormData(status, txid, userid, response);
-
-        if(status === 'APPROVED' || status === 'PENDING') {
-            this.session.completePayment({
-                status: ApplePaySession.STATUS_SUCCESS,
-                errors: [],
+            const response = await fetch(this.placeOrderUrl, {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: body,
             });
+
+            result = await response.json();
+        } catch (e) {
+            result = null;
         }
 
-        this.orderForm.submit();
-    }
+        if (result && result.success === true) {
+            this._completePayment(ApplePaySession.STATUS_SUCCESS);
+            window.location.assign(result.redirectUrl);
 
-    updateFormData(status, txid, userid, response) {
-        this.orderForm.querySelector('input[name=\'status\']').value = status;
-        this.orderForm.querySelector('input[name=\'txid\']').value = txid;
-        this.orderForm.querySelector('input[name=\'userid\']').value = userid;
-        this.orderForm.querySelector('input[name=\'response\']').value = response;
-    }
-
-    _handleApplePayButtonClick() {
-        if (!this.orderForm.reportValidity()) {
             return;
         }
 
-        this.createSession();
-        this.performPayment();
+        this._completePayment(ApplePaySession.STATUS_FAILURE);
+
+        // The order exists, but the payment failed: Shopware lets the customer choose another payment.
+        if (result && result.redirectUrl) {
+            window.location.assign(result.redirectUrl);
+
+            return;
+        }
+
+        // The order was not created and nothing was authorized: the reload shows cart errors and messages.
+        if (result && result.stage === 'order') {
+            window.location.reload();
+
+            return;
+        }
+
+        this.isProcessing = false;
+        this._showError();
     }
 
-    _registerEventHandler() {
-        this.el.addEventListener('click', this._handleApplePayButtonClick.bind(this));
+    _completePayment(status) {
+        if (!this.session) {
+            return;
+        }
+
+        try {
+            this.session.completePayment({ status: status, errors: [] });
+        } catch (e) {
+            // The sheet may already be closed, e.g. after a timeout.
+        }
+    }
+
+    _abortSession() {
+        if (!this.session) {
+            return;
+        }
+
+        try {
+            this.session.abort();
+        } catch (e) {
+            // The session is already closed.
+        }
+
+        this.session = null;
+    }
+
+    _showError() {
+        if (!this.errorContainer) {
+            return;
+        }
+
+        this.errorContainer.style.display = 'block';
+        this.errorContainer.scrollIntoView({ block: 'start' });
+    }
+
+    _hideError() {
+        if (this.errorContainer) {
+            this.errorContainer.style.display = 'none';
+        }
     }
 }
