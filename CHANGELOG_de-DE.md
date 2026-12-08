@@ -597,3 +597,5 @@ Wartung
 
 * Fehlgeschlagene Zahlungen werden jetzt mit Fehlercode und Fehlermeldung von PAYONE im PAYONE-Log protokolliert
 * Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` und `store-api.payone.apple-pay.process` wurden entfernt, stattdessen `frontend.payone.apple-pay.place-order` verwenden
+* CI: PHP-8.5-Jobs für Shopware-Versionen vor 6.7.6 werden übersprungen
+* Getestet mit 6.7.16.2
