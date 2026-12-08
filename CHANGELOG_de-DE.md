@@ -581,19 +581,19 @@ Bugfixes
 
 Neue Funktionen
 
-* Apple Pay: Das Merchant-Identity-Zertifikat und der private Schlüssel können jetzt in den Plugin-Einstellungen hochgeladen werden, für alle Verkaufskanäle oder je Verkaufskanal. Die Dateien werden beim Hochladen geprüft und im privaten Dateisystem gespeichert. Dateien in `config/apple-pay-cert/` werden weiterhin als Fallback verwendet.
-* Apple Pay: Der Inhalt der Datei zur Domain-Verifizierung aus dem Apple-Developer-Portal kann jetzt in den Plugin-Einstellungen eingefügt werden. Der Shop stellt ihn unter `/.well-known/apple-developer-merchantid-domain-association` bereit, die Datei muss also nicht mehr auf den Server hochgeladen werden.
-* Apple Pay: Neue Einstellung, um Apple Pay ohne eigenen Apple-Developer-Account zu nutzen (Mass Enablement). PAYONE erstellt dann die Apple-Pay-Session, ein eigenes Händlerzertifikat wird nicht benötigt. Voraussetzung ist die Freischaltung durch PAYONE; derzeit nur im Live-Modus verfügbar.
+* Apple Pay: Mass Enablement, Apple Pay kann jetzt ohne eigenen Apple-Developer-Account genutzt werden (Freischaltung durch PAYONE nötig, nur im Live-Modus)
+* Apple Pay: Upload des Merchant-Identity-Zertifikats und des privaten Schlüssels in den Plugin-Einstellungen, global oder je Verkaufskanal
+* Apple Pay: Die Datei zur Domain-Verifizierung kann in den Plugin-Einstellungen hinterlegt werden und wird vom Shop bereitgestellt
 
 Fehlerbehebung
 
-* Apple Pay: Die Bestellung wird jetzt vor der Autorisierung der Zahlung angelegt. Die Autorisierung verwendet die echte Bestellnummer als Referenz, sodass genehmigte Apple-Pay-Zahlungen nicht mehr ohne Bestellung im Shop bleiben können.
-* Apple Pay: Das Apple-Pay-Fenster zeigt jetzt einen Fehler an, wenn die Bestellung oder die Zahlung fehlschlägt, statt Erfolg zu melden.
-* Apple Pay: Für die Händler-Validierung werden nur noch Apple-Pay-Gateway-URLs akzeptiert.
-* Apple Pay: Die Store-API-Route `store-api.payone.apple-pay.validate-merchant` ist wieder aufrufbar.
-* Apple Pay: Apple Pay wird im Checkout nicht mehr angeboten, wenn keine unterstützte Kartenart eingestellt ist (Apple Pay meldet die Zahlart dann als nicht verfügbar). Die Plugin-Einstellungen zeigen in diesem Fall einen Warnhinweis.
-* Fehlgeschlagene Zahlungen werden jetzt mit Fehlercode und Fehlermeldung von PAYONE im PAYONE-Log protokolliert (ohne Zahlungstoken, Kartendaten oder Zugangsdaten). Bisher war der Grund nur im PAYONE-Händlerportal sichtbar.
+* Apple Pay: Genehmigte Zahlungen ohne Bestellung im Shop behoben, die Bestellung wird jetzt vor der Autorisierung angelegt
+* Apple Pay: Das Apple-Pay-Fenster zeigt jetzt einen Fehler an, wenn die Bestellung oder die Zahlung fehlschlägt
+* Apple Pay: Die Zahlart wird nicht mehr angeboten, wenn keine unterstützte Kartenart eingestellt ist, die Plugin-Einstellungen zeigen einen Warnhinweis
+* Apple Pay: Die Store-API-Route für die Händler-Validierung ist wieder aufrufbar
+* Apple Pay: Für die Händler-Validierung werden nur noch Apple-Pay-URLs akzeptiert
 
-Breaking Changes
+Wartung
 
-* Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` / `store-api.payone.apple-pay.process` und `AbstractApplePayRoute::process()` wurden entfernt. Die Storefront verwendet jetzt `frontend.payone.apple-pay.place-order`.
+* Fehlgeschlagene Zahlungen werden jetzt mit Fehlercode und Fehlermeldung von PAYONE im PAYONE-Log protokolliert
+* Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` und `store-api.payone.apple-pay.process` wurden entfernt, stattdessen `frontend.payone.apple-pay.place-order` verwenden

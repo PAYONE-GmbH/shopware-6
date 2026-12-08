@@ -594,19 +594,19 @@ Bugfixes
 
 New Features
 
-* Apple Pay: The merchant identity certificate and private key can now be uploaded in the plugin settings, either for all sales channels or per sales channel. The files are validated on upload and stored in the private file system. Files in `config/apple-pay-cert/` are still used as a fallback.
-* Apple Pay: The content of the domain verification file from the Apple Developer portal can now be pasted into the plugin settings. The shop serves it at `/.well-known/apple-developer-merchantid-domain-association`, so the file no longer has to be uploaded to the server.
-* Apple Pay: New setting to use Apple Pay without own Apple developer account (mass enablement). PAYONE then creates the Apple Pay session, no own merchant certificate is needed. Requires onboarding by PAYONE; currently only available in live mode.
+* Apple Pay: Mass enablement, Apple Pay can now be used without an own Apple developer account (requires activation by PAYONE, live mode only)
+* Apple Pay: Upload of the merchant identity certificate and private key in the plugin settings, globally or per sales channel
+* Apple Pay: The domain verification file can be entered in the plugin settings and is served by the shop
 
 Bugfixes
 
-* Apple Pay: The order is now created before the payment is authorized. The authorization uses the real order number as reference, so approved Apple Pay payments can no longer end up without an order in the shop.
-* Apple Pay: The Apple Pay sheet now shows an error if the order or the payment fails, instead of reporting success.
-* Apple Pay: Only Apple Pay gateway URLs are accepted for the merchant validation.
-* Apple Pay: The store API route `store-api.payone.apple-pay.validate-merchant` is callable again.
-* Apple Pay: Apple Pay is no longer offered in the checkout if no supported card type is configured (Apple Pay then reports the payment method as not available). The plugin settings show a warning in this case.
-* Failed payments are now logged in the PAYONE log with the PAYONE error code and message (without payment tokens, card data or credentials). Previously the reason was only visible in the PAYONE merchant interface.
+* Apple Pay: Fixed approved payments without an order in the shop, the order is now created before the authorization
+* Apple Pay: The Apple Pay sheet now shows an error if the order or the payment fails
+* Apple Pay: The payment method is no longer offered if no supported card type is configured, the plugin settings show a warning
+* Apple Pay: The store API route for the merchant validation is callable again
+* Apple Pay: Only Apple Pay URLs are accepted for the merchant validation
 
-Breaking Changes
+Maintenance
 
-* Apple Pay: Removed the routes `frontend.payone.apple-pay.process-payment` / `store-api.payone.apple-pay.process` and `AbstractApplePayRoute::process()`. The storefront now uses `frontend.payone.apple-pay.place-order`.
+* Failed payments are now logged with the PAYONE error code and message in the PAYONE log
+* Apple Pay: Removed the routes `frontend.payone.apple-pay.process-payment` and `store-api.payone.apple-pay.process`, use `frontend.payone.apple-pay.place-order` instead
