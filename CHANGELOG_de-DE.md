@@ -599,3 +599,9 @@ Wartung
 * Apple Pay: Die Routen `frontend.payone.apple-pay.process-payment` und `store-api.payone.apple-pay.process` wurden entfernt, stattdessen `frontend.payone.apple-pay.place-order` verwenden
 * CI: PHP-8.5-Jobs für Shopware-Versionen vor 6.7.6 werden übersprungen
 * Getestet mit 6.7.16.2
+
+# 7.5.1
+
+Bugfixes
+
+* Fehlerseite nach fehlgeschlagener oder abgebrochener Redirect-Zahlung (z. B. 3DS) behoben, wenn die PAYONE-Notification den Zahlungsstatus bereits geändert hatte

@@ -18,6 +18,6 @@ trait FinalizeTrait
         PaymentTransactionStruct $transaction,
         Context $context,
     ): void {
-        $this->stateHandler->handleStateResponse($transaction, (string) $request->query->get('state'));
+        $this->stateHandler->handleStateResponse($transaction, (string) $request->query->get('state'), $context);
     }
 }
